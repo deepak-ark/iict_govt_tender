@@ -1,0 +1,35 @@
+Main Insights
+UI/UX: Simplify the portal with a clean, intuitive flow and fewer steps.
+Roles: Remove Super Admin; keep a single Admin with full access.
+Bulk Upload: Support bulk upload for Programs, Batches, Students and Faculty.
+Manual Entry: Retain manual creation for individual users.
+IDs: Use existing Student ID and Faculty Employee Code.
+Student Profile: Keep only essential fields such as Student ID, Name, ICT Email, Program, Program Code and Batch Code.
+Guest Access: Provide Guest Faculty login.
+RBAC: Retain existing role-based feature access.
+Faculty Approval: Keep Approve, Reject, Comment and Resubmit functionality.
+Resume Submission: Allow students up to 2 resume submissions while profile details can be edited multiple times.
+Reports: Add a simple Faculty report for Pending, Approved, Rejected and Verified profiles.
+Naming: Remove “CCL” completely; use ICT Platform / Resume Platform / Placement Portal.
+Resume Upload: Make upload simple and auto-populate profile data without duplicate entry.
+Data Accuracy: Align all profile fields with previously shared requirements and references.
+Projects: Include Project Name, Type, Description, Start Date and Project Link.
+Skills: Include skill levels — Beginner, Intermediate and Advanced.
+AI Extraction: Extract only the latest 3 Skills, Projects and Certifications from the uploaded resume.
+CV: Generate a clean, single-page CV highlighting relevant experience, projects, education and certifications.
+Save: Provide one overall Save option across the profile.
+Portfolio: Keep the single-page Portfolio Website separate from the CV.
+Reference: Recheck previous recordings and client references before finalizing the flow.
+Priority: Rework needs to be completed on priority as the project is already delayed.
+Action Points
+Remove Super Admin and retain one Admin.
+Implement bulk upload + manual creation.
+Update IDs, profile fields and Guest Faculty access.
+Simplify UI and resume upload flow.
+Auto-extract and populate resume data.
+Limit extraction to the latest 3 Skills, Projects and Certifications.
+Add project fields and skill proficiency.
+Update CV design to the client’s reference.
+Build a separate single-page portfolio.
+Add overall Save functionality.
+Validate the complete flow against previous recordings before the next demo.

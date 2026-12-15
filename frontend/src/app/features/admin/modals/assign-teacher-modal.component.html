@@ -1,0 +1,93 @@
+<div class="app-modal" (click)="close()" role="dialog" aria-modal="true" aria-labelledby="assignTitle">
+  <div class="app-modal-panel wide" (click)="$event.stopPropagation()">
+    <header class="app-modal-head">
+      <div>
+        <h2 id="assignTitle">Assign Teacher</h2>
+        <!-- <p>Pick a teacher, tick the programs, then tick the batches under each program. Everything you tick is assigned in one go.</p> -->
+      </div>
+      <button type="button" class="app-modal-close" (click)="close()" aria-label="Close">&times;</button>
+    </header>
+
+    <div class="app-modal-body">
+      <label class="field teacher-field">
+        <span class="form-label">Teacher <span class="required">*</span></span>
+        <select class="form-select" [(ngModel)]="selectedTeacherId" (ngModelChange)="onTeacherChange()" name="teacher">
+          <option [ngValue]="null">&mdash; Select teacher &mdash;</option>
+          <option *ngFor="let t of teachers" [ngValue]="t.id">{{ t.full_name }}</option>
+        </select>
+      </label>
+
+      <!-- What this teacher already holds, each removable -->
+      <div class="held" *ngIf="selectedTeacherId">
+        <h3>Currently assigned <span class="held-count">{{ heldBatches.length }}</span></h3>
+        <p class="muted small" *ngIf="!heldBatches.length">No programs or batches assigned yet.</p>
+        <span class="held-chip" *ngFor="let b of heldBatches">
+          <span class="held-prog">{{ b.program_name }}</span> &rsaquo; {{ b.name }}
+          <button type="button" class="held-x" (click)="unassign(b)" [title]="'Unassign ' + b.name" aria-label="Unassign batch">&times;</button>
+        </span>
+      </div>
+
+      <div class="picker-head">
+        <h3>Programs &amp; batches</h3>
+        <span class="muted small">{{ selectedPrograms.size }} program(s) ticked</span>
+      </div>
+
+      <!-- One block per program; ticking it opens its batches right below -->
+      <div class="prog" *ngFor="let p of programs" [class.open]="selectedPrograms.has(p.id)">
+        <label class="prog-head">
+          <input type="checkbox" [checked]="selectedPrograms.has(p.id)" (change)="toggleProgram(p.id)" />
+          <span class="prog-name">{{ p.name }}</span>
+          <span class="prog-count">{{ batchesOf(p.id).length }} batch{{ batchesOf(p.id).length === 1 ? '' : 'es' }}</span>
+          <span class="prog-picked" *ngIf="pickedIn(p.id)">{{ pickedIn(p.id) }} selected</span>
+        </label>
+
+        <div class="prog-batches" *ngIf="selectedPrograms.has(p.id)">
+          <p class="empty-note" *ngIf="!batchesOf(p.id).length">No batches under this program yet.</p>
+          <ng-container *ngIf="batchesOf(p.id).length">
+            <button type="button" class="link-btn all-btn" *ngIf="availableOf(p.id).length > 1" (click)="toggleAll(p.id)">
+              {{ allPicked(p.id) ? 'Clear all' : 'Select all available' }}
+            </button>
+            <div class="tile-grid">
+              <button
+                type="button" class="tile" *ngFor="let b of batchesOf(p.id)"
+                [class.selected]="selectedBatches.has(b.id)"
+                [class.tile-mine]="batchState(b) === 'mine'"
+                [class.tile-other]="batchState(b) === 'other'"
+                [disabled]="batchState(b) !== 'available'"
+                [title]="batchState(b) === 'other' ? ('Assigned to ' + b.current_teacher?.full_name) : (batchState(b) === 'mine' ? 'Already assigned to this teacher' : '')"
+                (click)="toggleBatch(b)"
+              >
+                <span class="tile-icon" aria-hidden="true">{{ selectedBatches.has(b.id) || batchState(b) !== 'available' ? '✓' : '' }}</span>
+                <span class="tile-copy">
+                  <span class="tile-label">{{ b.name }}</span>
+                  <small *ngIf="batchState(b) === 'mine'">Already assigned</small>
+                  <small *ngIf="batchState(b) === 'other'">Assigned to {{ b.current_teacher?.full_name }}</small>
+                </span>
+              </button>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot dot-available"></i> Available</span>
+        <span><i class="dot dot-mine"></i> Selected / already {{ selectedTeacherName ? selectedTeacherName + '’s' : 'this teacher’s' }}</span>
+        <span><i class="dot dot-other"></i> Held by another teacher (use Reassign in the grid)</span>
+      </div>
+
+      <p class="msg ok" *ngIf="success()">{{ success() }}</p>
+      <p class="msg bad" *ngIf="error()">{{ error() }}</p>
+    </div>
+
+    <footer class="app-modal-foot">
+      <span class="foot-summary">
+        <b>{{ selectedBatches.size }}</b> batch{{ selectedBatches.size === 1 ? '' : 'es' }} selected
+        <ng-container *ngIf="selectedBatches.size"> across <b>{{ pickedPrograms }}</b> program{{ pickedPrograms === 1 ? '' : 's' }}</ng-container>
+      </span>
+      <button type="button" class="btn" (click)="close()" [disabled]="saving()">{{ success() ? 'Done' : 'Cancel' }}</button>
+      <button type="button" class="btn-common" (click)="assign()" [disabled]="saving() || !selectedBatches.size || !selectedTeacherId">
+        {{ saving() ? 'Assigning…' : 'Assign' + (selectedBatches.size ? ' ' + selectedBatches.size + ' batch' + (selectedBatches.size === 1 ? '' : 'es') : '') }}
+      </button>
+    </footer>
+  </div>
+</div>

@@ -1,0 +1,31 @@
+<div class="cv-modal" *ngIf="resume" (click)="close()" role="dialog" aria-modal="true" aria-labelledby="cvModalTitle">
+  <div class="cv-modal-panel" (click)="$event.stopPropagation()">
+    <header class="cv-modal-head">
+      <div class="cv-modal-title">
+        <h2 id="cvModalTitle">{{ studentName }}<span *ngIf="studentCode"> &mdash; {{ studentCode }}</span></h2>
+        <p>
+          <span *ngIf="programme">{{ programme }} &middot; </span>
+          Generated {{ resume.created_at | date:'MMM d, y, h:mm a':'Asia/Kolkata' }}
+        </p>
+      </div>
+      <button type="button" class="cv-modal-close" (click)="close()" aria-label="Close preview">&times;</button>
+    </header>
+
+    <div class="cv-modal-bar">
+      <span class="cv-modal-hint">
+        Scroll to review the full page &middot; <strong>{{ templateName || resume.template_code }}</strong> template
+        <span *ngIf="resume.preview_url">&middot; the PDF is this same design</span>
+      </span>
+      <button type="button" class="btn" *ngIf="navigatedAway" (click)="backToCv()">&larr; Back to CV</button>
+      <button type="button" class="btn btn-primary primary" (click)="download()" [disabled]="!safeUrl || downloading">
+        &#8595; {{ downloading ? 'Preparing PDF…' : 'Download this CV as PDF' }}
+      </button>
+    </div>
+
+    <div class="cv-modal-body">
+      <p class="muted" *ngIf="loading">Loading the resume&hellip;</p>
+      <p class="error-text" *ngIf="error">{{ error }}</p>
+      <iframe #cvFrame *ngIf="safeUrl" [src]="safeUrl" (load)="onFrameLoad()" class="cv-modal-frame" title="Generated ATS resume" [class.cv-modal-frame-html]="!!resume.preview_url"></iframe>
+    </div>
+  </div>
+</div>

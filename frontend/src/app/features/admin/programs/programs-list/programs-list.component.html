@@ -1,0 +1,61 @@
+<div class="programs-page">
+  <div class="programs-header">
+    <div>
+      <h1 class="page-title">Programs</h1>
+      <!-- <p class="page-sub-title">Every program, with its batches and enrolled students &mdash; Program &rsaquo; Batch &rsaquo; Students.</p> -->
+    </div>
+    <span class="header-actions">
+      <button type="button" class="btn-common" (click)="bulkOpen = true"><i class="bi bi-upload"></i> Bulk Upload</button>
+      <button type="button" class="btn-common" (click)="showAddProgram = true">+ Add Program</button>
+      <button type="button" class="btn-common" (click)="programGrid.exportExcel()" [disabled]="programGrid.exporting" title="Download these rows as an Excel file">
+        <i class="bi bi-file-earmark-excel"></i> {{ programGrid.exporting ? 'Exporting...' : 'Export to Excel' }}
+      </button>
+    </span>
+  </div>
+
+  <p class="success-text notice-line" *ngIf="notice">
+    {{ notice }} <button type="button" class="link-btn" (click)="notice = null">Dismiss</button>
+  </p>
+
+  <app-data-grid #programGrid [columns]="columns" [rows]="programs" [loading]="loading" exportName="programs"
+    emptyText="No programs yet — add the first one.">
+    <ng-template gridCell="name" let-p>
+      <a class="program-name" [routerLink]="['/admin/programs', p.id]" title="Open program details">{{ p.name }}</a>
+    </ng-template>
+
+    <ng-template gridCell="status" let-p>
+      <span class="status-pill" [class.active]="p.status === 'published'" [class.inactive]="p.status !== 'published'">{{
+        p.status }}</span>
+    </ng-template>
+
+    <ng-template gridCell="batch_count" let-p>
+      <button type="button" class="count-link" (click)="openBatches(p)" title="View and manage this program's batches">
+        {{ p.batch_count ?? 0 }}
+      </button>
+    </ng-template>
+
+    <ng-template gridCell="actions" let-p>
+      <span class="row-actions">
+        <button type="button" class="btn" (click)="editProgram = p"
+          title="Edit this program's name, duration, links…">Edit</button>
+        <button type="button" class="btn" (click)="addBatchFor = p" title="Add a batch to this program">Add
+          Batch</button>
+        <button type="button" class="btn" *ngIf="p.status !== 'published'" (click)="publish(p)">Publish</button>
+      </span>
+    </ng-template>
+  </app-data-grid>
+</div>
+
+<app-bulk-upload-modal *ngIf="bulkOpen" title="Bulk upload programs" noun="program" [fields]="bulkFields"
+  [send]="sendBulk" [existingNames]="existingProgramNames" [existingCodes]="existingProgramCodes"
+  note="Programs are created as drafts. In the Career Targets column list each program's job targets, separated by semicolons (e.g. 3D Artist; Animator) - they are mapped to that program automatically. To add targets to a program that already exists, repeat its Program Code with just the Career Targets filled in."
+  (done)="reload()" (closed)="bulkOpen = false"></app-bulk-upload-modal>
+
+<app-program-form-modal *ngIf="showAddProgram" (created)="onProgramCreated($event)"
+  (closed)="showAddProgram = false"></app-program-form-modal>
+
+<app-program-form-modal *ngIf="editProgram" [program]="editProgram" (updated)="onProgramUpdated($event)"
+  (closed)="editProgram = null"></app-program-form-modal>
+
+<app-batch-form-modal *ngIf="addBatchFor" [programs]="programs" [programId]="addBatchFor.id" (saved)="onBatchCreated()"
+  (closed)="addBatchFor = null"></app-batch-form-modal>

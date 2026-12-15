@@ -1,0 +1,58 @@
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="layout-wrapper">
+  <header class="header portal-header menu-ready" [class.menu-open]="menuOpen()" #headerEl>
+    <a class="portal-brand" routerLink="/" aria-label="IICT home">
+      <img class="ict-logo" src="assets/images/ict-logo.png" alt="ICT360" />
+    </a>
+    <button type="button" class="portal-menu-toggle" (click)="toggleMenu($event)" aria-label="Toggle menu"
+      [attr.aria-expanded]="menuOpen()" aria-controls="portalMainNav">
+      <span class="portal-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span>Menu</span>
+    </button>
+    <nav class="portal-nav" id="portalMainNav" aria-label="Main navigation" (click)="closeMenu()">
+      <!-- invisible copy of every link, only used to measure how many fit -->
+      <span class="nav-measure" aria-hidden="true"><a *ngFor="let item of items()" #measure>{{ item.label }}</a></span>
+      <a *ngFor="let item of visible()" [routerLink]="item.path" [class.active]="isActive(item.path)">{{ item.label
+        }}</a>
+
+      <span class="nav-more" *ngIf="hidden().length">
+        <button type="button" class="nav-more-btn" [class.active]="hiddenActive" (click)="toggleMore($event)"
+          aria-haspopup="menu" [attr.aria-expanded]="moreOpen()">More <i class="bi bi-chevron-down"
+            aria-hidden="true"></i></button>
+        <div class="nav-more-menu" *ngIf="moreOpen()" role="menu" (click)="$event.stopPropagation()">
+          <a *ngFor="let item of hidden()" [routerLink]="item.path" role="menuitem"
+            [class.active]="isActive(item.path)">{{ item.label }}</a>
+        </div>
+      </span>
+    </nav>
+    <div class="portal-account" aria-label="Account" *ngIf="auth.currentUser() as user">
+      <div><strong>{{ user.full_name }}</strong><small>{{ user.roles[0] }} login</small></div>
+      <span class="portal-avatar" aria-hidden="true">{{ auth.initials() }}</span>
+      <button type="button" class="logout-btn" (click)="logout()">Log out</button>
+    </div>
+  </header>
+  <div class="content-area">
+    <div class="container-fluid" id="main">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+
+  <!-- <main class="" id="main" tabindex="-1">
+  
+</main> -->
+  <footer>
+    <div class="container-fluid">
+      <div class="row align-items-center">
+        <div class="col">
+          <img alt="IICT" height="40" src="assets/images/logo.svg" />
+        </div>
+        <div class="col-auto">
+          <p>&copy; IICT 2026. All Rights Reserved.</p>
+        </div>
+      </div>
+
+
+    </div>
+
+  </footer>
+</div>

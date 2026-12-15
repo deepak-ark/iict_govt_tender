@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+{% if favicon %}<link rel="icon" type="image/svg+xml" href="{{ favicon }}" />
+{% endif %}<title>{{ full_name }}{% if headline %} — {{ headline }}{% endif %}</title>
+<meta name="description" content="Portfolio of {{ full_name }}{% if headline %}, {{ headline }}{% endif %}." />
+<style>
+  :root {
+    --accent: {{ accent }};
+    --accent-2: {{ accent2 }};
+    --bg: #ffffff;
+    --bg-soft: #f5f7fb;
+    --card: #ffffff;
+    --card-border: #e5e9f2;
+    --text: #111827;
+    --text-soft: #374151;
+    --muted: #6b7280;
+    --grad: linear-gradient(120deg, var(--accent), var(--accent-2));
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.65; -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* ---- scroll reveal (content is visible by default; only animated when JS is on) ---- */
+  .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+  .js .reveal.in { opacity: 1; transform: none; }
+
+  /* ---- nav ---- */
+  .nav { position: fixed; inset: 0 0 auto 0; z-index: 20; backdrop-filter: blur(14px); background: rgba(255, 255, 255, 0.88); border-bottom: 1px solid var(--card-border); }
+  .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .01em; }
+  .logo { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+  .nav ul { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--muted); }
+  .nav ul a { display: block; padding: 6px 12px; border-radius: 999px; transition: background .15s, color .15s; }
+  .nav ul a:hover { color: var(--text); background: var(--bg-soft); }
+  .nav ul a.active { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, white); font-weight: 600; }
+
+  /* ---- hero ---- */
+  .hero {
+    position: relative; overflow: hidden; padding: 104px 0 64px;
+    background:
+      radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 42%),
+      radial-gradient(circle at 92% 90%, color-mix(in srgb, var(--accent-2) 10%, transparent), transparent 40%);
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; z-index: 0; opacity: .5;
+    background-image: radial-gradient(color-mix(in srgb, var(--accent) 22%, transparent) 1px, transparent 1.4px);
+    background-size: 26px 26px;
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%); mask-image: linear-gradient(to bottom, #000, transparent 85%);
+  }
+  .hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 48px; align-items: center; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 13px; color: var(--muted); border: 1px solid var(--card-border); background: var(--card); box-shadow: 0 4px 14px -10px rgba(17, 24, 39, .3); }
+  .eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 4px rgba(52, 211, 153, .18); }
+  h1 { font-size: clamp(2.3rem, 6vw, 4.2rem); line-height: 1.05; margin: 18px 0 12px; letter-spacing: -.03em; }
+  .role { font-size: clamp(1.05rem, 2.2vw, 1.3rem); color: var(--muted); max-width: 560px; margin: 0 0 26px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 12px; font-weight: 600; font-size: 15px; transition: transform .15s, box-shadow .15s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.primary { color: #fff; background: var(--grad); box-shadow: 0 10px 30px -10px var(--accent); }
+  .btn.ghost { border: 1px solid var(--card-border); background: var(--card); }
+  .facts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .fact { min-width: 92px; padding: 10px 16px; border: 1px solid var(--card-border); border-radius: 14px; background: rgba(255, 255, 255, .8); }
+  .fact b { display: block; font-size: 1.5rem; line-height: 1.2; letter-spacing: -.02em; }
+  .fact span { font-size: 12px; color: var(--muted); }
+
+  /* profile card (right side of the hero) */
+  .profile-card { position: relative; justify-self: end; width: 100%; max-width: 360px; padding: 28px 26px 24px; border-radius: 24px; background: rgba(255, 255, 255, .92); border: 1px solid var(--card-border); box-shadow: 0 30px 60px -30px rgba(17, 24, 39, .35); text-align: center; }
+  .profile-card::before { content: ""; position: absolute; inset: -14px 14px 14px -14px; z-index: -1; border-radius: 28px; background: var(--grad); opacity: .16; }
+  .avatar { width: 96px; height: 96px; margin: -62px auto 14px; border-radius: 28px; display: grid; place-items: center; font-size: 2rem; font-weight: 800; color: #fff; background: var(--grad); box-shadow: 0 16px 30px -12px var(--accent), 0 0 0 6px #fff; }
+  .pc-name { font-size: 1.2rem; font-weight: 700; }
+  .pc-role { font-size: 13px; color: var(--muted); margin: 2px 0 16px; }
+  .pc-list { list-style: none; margin: 0 0 16px; padding: 14px 0 0; border-top: 1px dashed var(--card-border); display: grid; gap: 8px; text-align: left; font-size: 13.5px; color: var(--text-soft); }
+  .pc-list li { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .pc-list li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pc-list svg { width: 30px; height: 30px; padding: 7px; border-radius: 10px; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, white); }
+  .pc-skills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .pc-skills span { font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: 999px; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, white); }
+
+  /* ---- sections ---- */
+  section { padding: 76px 0; }
+  section.alt { background: var(--bg-soft); }
+  .kicker { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  .kicker::before { content: ""; width: 26px; height: 3px; border-radius: 2px; background: var(--grad); }
+  h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); margin: 8px 0 32px; letter-spacing: -.02em; }
+  .card { position: relative; background: var(--card); border: 1px solid var(--card-border); border-radius: 18px; padding: 24px; box-shadow: 0 6px 18px -14px rgba(17, 24, 39, .18); transition: transform .2s, border-color .2s, box-shadow .2s; }
+  .card:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--accent) 45%, #e5e9f2); box-shadow: 0 16px 32px -18px rgba(17, 24, 39, .28); }
+  .about { font-size: 1.1rem; color: var(--text-soft); max-width: 780px; white-space: pre-line; padding-left: 20px; border-left: 4px solid; border-image: var(--grad) 1; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; background: var(--card); border: 1px solid var(--card-border); transition: transform .15s; }
+  .chip:hover { transform: translateY(-2px); }
+  .chip.accent { border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: color-mix(in srgb, var(--accent) 9%, white); }
+  .chip.accent::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--grad); }
+  .subhead { margin: 30px 0 12px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+  .subhead:first-child { margin-top: 0; }
+
+  .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .project { padding-top: 28px; overflow: hidden; }
+  .project::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--grad); }
+  .project .tag { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; margin-bottom: 14px; font-weight: 800; color: #fff; background: var(--grad); }
+  .project h3, .item h3 { margin: 0 0 6px; font-size: 1.15rem; }
+  .project p, .item p { margin: 0 0 12px; color: var(--muted); font-size: 15px; white-space: pre-line; }
+  .soft-grid { display: grid; gap: 12px 24px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); max-width: 860px; }
+  .soft { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 11px 16px; border: 1px solid var(--card-border); border-radius: 12px; background: var(--card); font-size: 14px; font-weight: 500; }
+  .lvl { display: flex; gap: 4px; }
+  .lvl b { width: 22px; height: 6px; border-radius: 3px; background: #e5e9f2; }
+  .lvl b.on { background: var(--grad); }
+  .points { margin: 8px 0 14px; padding-left: 18px; color: var(--muted); font-size: 15px; }
+  .points li { margin-bottom: 4px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .tools span { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #eef1f8; color: var(--text-soft); }
+  .link { font-size: 14px; font-weight: 600; color: var(--accent); }
+  .link:hover { text-decoration: underline; }
+
+  .timeline { position: relative; margin-left: 8px; padding-left: 30px; border-left: 2px solid var(--card-border); }
+  .item { position: relative; margin-bottom: 26px; }
+  .item::before { content: ""; position: absolute; left: -38px; top: 8px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 16%, transparent); }
+  .when { display: inline-block; font-size: 12px; color: var(--accent); font-weight: 700; letter-spacing: .03em; margin-bottom: 2px; }
+  .org { color: var(--text-soft); margin: 0 0 8px; font-size: 15px; }
+  .two { display: grid; gap: 40px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .mini { display: flex; flex-direction: column; gap: 12px; }
+  .mini .card { padding: 16px 20px 16px 22px; }
+  .mini .card::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--grad); }
+  .mini strong { display: block; }
+  .mini span { font-size: 14px; color: var(--muted); }
+
+  /* ---- contact ---- */
+  .contact { padding-bottom: 60px; }
+  .contact-panel { padding: 56px 28px; text-align: center; border-radius: 28px; border: 1px solid var(--card-border); background:
+      radial-gradient(circle at 15% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 55%),
+      radial-gradient(circle at 90% 100%, color-mix(in srgb, var(--accent-2) 13%, transparent), transparent 55%), #fff; }
+  .contact h2 { margin-bottom: 12px; }
+  .contact p { color: var(--muted); max-width: 520px; margin: 0 auto 26px; }
+  .contact .cta { justify-content: center; }
+  .socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 26px; }
+  .socials a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 18px; border-radius: 999px; border: 1px solid var(--card-border); background: var(--card); font-size: 14px; transition: border-color .15s, transform .15s; }
+  .socials a:hover { border-color: var(--accent); transform: translateY(-2px); }
+  footer { padding: 24px 0 34px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--card-border); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+  footer a:hover { color: var(--accent); }
+
+  @media (max-width: 860px) {
+    .hero { padding: 92px 0 48px; }
+    .hero .wrap { grid-template-columns: 1fr; gap: 64px; }
+    .profile-card { justify-self: center; }
+  }
+  @media (max-width: 720px) {
+    .nav ul { display: none; }
+    section { padding: 56px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } html { scroll-behavior: auto; } .js .reveal { opacity: 1; transform: none; } }
+  @media print { .nav { display: none; } .js .reveal { opacity: 1 !important; transform: none !important; } }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="logo">{{ initials }}</span>{{ full_name }}</a>
+    <ul>
+      {% if summary or target_roles %}<li><a href="#about">About</a></li>{% endif %}
+      {% if software_skills or soft_skills %}<li><a href="#skills">Skills</a></li>{% endif %}
+      {% if projects %}<li><a href="#projects">Projects</a></li>{% endif %}
+      {% if experience or education or institute_education %}<li><a href="#journey">Journey</a></li>{% endif %}
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow"><i></i>{% if location %}{{ location }}{% else %}Open to opportunities{% endif %}</span>
+      <h1>Hi, I'm <span class="grad">{{ full_name }}</span></h1>
+      {% if title_line or headline %}<p class="role">{{ title_line or headline }}</p>{% endif %}
+      {% if headline and title_line and headline != title_line %}<p class="muted-line">{{ headline }}</p>{% endif %}
+      <div class="cta">
+        {% if projects %}<a class="btn primary" href="#projects">View my work</a>{% endif %}
+        <a class="btn ghost" href="#contact">Get in touch</a>
+      </div>
+      {% if projects or software_skills or experience or certifications %}
+      <div class="facts">
+        {% if projects %}<div class="fact"><b>{{ projects|length }}</b><span>Project{{ 's' if projects|length != 1 }}</span></div>{% endif %}
+        {% if software_skills %}<div class="fact"><b>{{ software_skills|length }}</b><span>Tools &amp; software</span></div>{% endif %}
+        {% if experience %}<div class="fact"><b>{{ experience|length }}</b><span>Experience{{ 's' if experience|length != 1 }}</span></div>{% endif %}
+        {% if certifications %}<div class="fact"><b>{{ certifications|length }}</b><span>Certification{{ 's' if certifications|length != 1 }}</span></div>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <aside class="profile-card" aria-label="Profile summary">
+      <div class="avatar">{{ initials }}</div>
+      <div class="pc-name">{{ full_name }}</div>
+      {% if title_line or headline %}<div class="pc-role">{{ title_line or headline }}</div>{% endif %}
+      {% if location or email or phone %}
+      <ul class="pc-list">
+        {% if location %}<li><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>{{ location }}</span></li>{% endif %}
+        {% if email %}<li><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>{{ email }}</span></li>{% endif %}
+        {% if phone %}<li><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>{{ phone }}</span></li>{% endif %}
+      </ul>
+      {% endif %}
+      {% if software_skills %}<div class="pc-skills">{% for skill in software_skills %}<span>{{ skill }}</span>{% endfor %}</div>{% endif %}
+    </aside>
+  </div>
+</header>
+
+{% if summary or target_roles %}
+<section id="about" class="alt">
+  <div class="wrap reveal">
+    <div class="kicker">About me</div>
+    <h2>A little about who I am</h2>
+    {% if summary %}<p class="about">{{ summary }}</p>{% endif %}
+    {% if target_roles %}
+      <div class="subhead">Roles I am aiming for</div>
+      <div class="chips">{% for role in target_roles %}<span class="chip{% if loop.first and roles_prioritised %} accent{% endif %}">{% if loop.first and roles_prioritised %}Priority 1 &middot; {% endif %}{{ role }}</span>{% endfor %}</div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% if software_skills or soft_skills %}
+<section id="skills">
+  <div class="wrap reveal">
+    <div class="kicker">Skills</div>
+    <h2>What I work with</h2>
+    {% if software_skills %}
+      <div class="subhead">Tools &amp; software</div>
+      <div class="chips">{% for skill in software_skills %}<span class="chip accent">{{ skill }}</span>{% endfor %}</div>
+    {% endif %}
+    {% if soft_skills %}
+      <div class="subhead">Strengths</div>
+      <div class="soft-grid">{% for s in soft_skills %}<div class="soft"><span>{{ s.name }}</span><i class="lvl" title="{{ s.label }}">{% for i in range(1, 5) %}<b{% if i <= s.level %} class="on"{% endif %}></b>{% endfor %}</i></div>{% endfor %}</div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% if projects %}
+<section id="projects" class="alt">
+  <div class="wrap reveal">
+    <div class="kicker">Projects</div>
+    <h2>Selected work</h2>
+    <div class="grid">
+      {% for p in projects %}
+      <article class="card project">
+        <span class="tag">{{ loop.index }}</span>
+        <h3>{{ p.title }}</h3>
+        {% if p.project_type or p.role %}<div class="when">{{ [p.project_type, p.role]|select|join(' · ') }}</div>{% endif %}
+        {% if p.tools_line %}<div class="tools">{% for t in p.tools_line.split(',') %}{% if t.strip() %}<span>{{ t.strip() }}</span>{% endif %}{% endfor %}</div>{% endif %}
+        {% if p.bullets|length > 1 %}<ul class="points">{% for line in p.bullets %}<li>{{ line }}</li>{% endfor %}</ul>{% elif p.description %}<p>{{ p.description }}</p>{% endif %}
+        {% if p.project_url %}<a class="link" href="{{ p.project_url }}" target="_blank" rel="noopener">View project &rarr;</a>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if experience or education or institute_education %}
+<section id="journey">
+  <div class="wrap reveal">
+    <div class="kicker">Journey</div>
+    <h2>Experience &amp; education</h2>
+    <div class="two">
+      {% if experience %}
+      <div>
+        <div class="subhead">Experience</div>
+        <div class="timeline">
+          {% for x in experience %}
+          <div class="item">
+            <div class="when">{{ x.start_month|month_label }}{% if x.start_month and (x.is_current or x.end_month) %} – {{ 'Present' if x.is_current else x.end_month|month_label }}{% endif %}</div>
+            <h3>{{ x.title or x.organization }}</h3>
+            <div class="org">{% if x.title %}{{ x.organization }}{% endif %}{% if x.employment_type %}{% if x.title %} · {% endif %}{{ x.employment_type }}{% endif %}</div>
+            {% if x.bullets|length > 1 %}<ul class="points">{% for line in x.bullets %}<li>{{ line }}</li>{% endfor %}</ul>{% elif x.description %}<p>{{ x.description }}</p>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      {% if education or institute_education %}
+      <div>
+        <div class="subhead">Education</div>
+        <div class="timeline">
+          {% if institute_education %}
+          <div class="item">
+            <h3>{{ institute_education.title }}</h3>
+            <div class="org">{{ institute_education.institute }}{% if institute_education.detail %} &middot; {{ institute_education.detail }}{% endif %}</div>
+          </div>
+          {% endif %}
+          {% for e in education %}
+          <div class="item">
+            {% if e.completion_month %}<div class="when">{{ e.completion_month|month_label }}</div>{% endif %}
+            <h3>{{ e.qualification }}{% if e.stream %} — {{ e.stream }}{% endif %}</h3>
+            <div class="org">{{ e.institution }}{% if e.university_or_board %} · {{ e.university_or_board }}{% endif %}{% if e.grade %} · {{ e.grade }}{% endif %}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if certifications or awards %}
+<section class="alt">
+  <div class="wrap reveal">
+    <div class="kicker">Recognition</div>
+    <h2>Certifications &amp; awards</h2>
+    <div class="two">
+      {% if certifications %}
+      <div>
+        <div class="subhead">Certifications</div>
+        <div class="mini">
+          {% for c in certifications %}<div class="card"><strong>{{ c.name }}</strong><span>{{ c.issuing_organization }}{% if c.issue_date %} · {{ c.issue_date|month_label }}{% endif %}{% if c.credential_id %} · ID {{ c.credential_id }}{% endif %}</span>{% if c.credential_url %}<a class="link" href="{{ c.credential_url }}" target="_blank" rel="noopener">View credential &rarr;</a>{% endif %}</div>{% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      {% if awards %}
+      <div>
+        <div class="subhead">Awards</div>
+        <div class="mini">
+          {% for a in awards %}<div class="card"><strong>{{ a.title }}</strong><span>{{ a.issuer }}{% if a.award_date %} · {{ a.award_date|month_label }}{% endif %}</span>{% if a.description %}<span>{{ a.description }}</span>{% endif %}</div>{% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section id="contact" class="contact">
+  <div class="wrap reveal">
+    <div class="contact-panel">
+      <div class="kicker">Contact</div>
+      <h2>Let's <span class="grad">work together</span></h2>
+      <p>Have an opportunity or a project in mind? I'd love to hear from you.</p>
+      <div class="cta">
+        {% if email %}<a class="btn primary" href="mailto:{{ email }}"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>{{ email }}</a>{% endif %}
+        {% if phone %}<a class="btn ghost" href="tel:{{ phone }}"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>{{ phone }}</a>{% endif %}
+      </div>
+      {% set socials = links|rejectattr(0, 'equalto', 'Portfolio')|list %}
+      {% if socials %}
+      <div class="socials">{% for label, url in socials %}<a href="{{ url }}" target="_blank" rel="noopener">{{ label }} &nearr;</a>{% endfor %}</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>&copy; {{ full_name }}</span><span>Built with IICT</span></div></footer>
+
+<script>
+(function () {
+  document.documentElement.classList.add('js');
+  var reveal = [].slice.call(document.querySelectorAll('.reveal'));
+  if (!('IntersectionObserver' in window)) { reveal.forEach(function (el) { el.classList.add('in'); }); return; }
+
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  reveal.forEach(function (el) { io.observe(el); });
+
+  // highlight the nav link of the section being read
+  var links = {};
+  [].slice.call(document.querySelectorAll('.nav ul a')).forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  var spy = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      Object.keys(links).forEach(function (id) { links[id].classList.remove('active'); });
+      if (links[e.target.id]) links[e.target.id].classList.add('active');
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  Object.keys(links).forEach(function (id) { var s = document.getElementById(id); if (s) spy.observe(s); });
+})();
+</script>
+</body>
+</html>

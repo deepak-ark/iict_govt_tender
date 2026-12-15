@@ -1,0 +1,19 @@
+<div class="point-section">
+  <h3>{{ title }}</h3>
+
+  <ul class="point-list" *ngIf="items.length">
+    <li *ngFor="let item of items">
+      <span>{{ item.text }}</span>
+      <button type="button" class="point-remove" (click)="remove.emit(item.id)" [disabled]="busy" aria-label="Remove point">&times;</button>
+    </li>
+  </ul>
+  <p class="point-empty" *ngIf="!items.length">No points added yet.</p>
+
+  <div class="point-add-row">
+    <input
+      class="point-input" type="text" [(ngModel)]="draft" [placeholder]="placeholder"
+      (keydown.enter)="$event.preventDefault(); submit()"
+    />
+    <button type="button" class="btn-common" (click)="submit()" [disabled]="busy || !draft.trim()">+ Add</button>
+  </div>
+</div>

@@ -1,0 +1,73 @@
+<div class="batches-page">
+  <div class="page-header mb-2">
+    <div>
+      <h1>Batches </h1>
+
+    </div>
+    <span class="header-actions">
+      <button type="button" class="btn-common" (click)="bulkOpen = true"><i class="bi bi-upload"></i> Bulk
+        Upload</button>
+      <button type="button" class="btn-common" (click)="openAdd()">+ Add Batch</button>
+      <button type="button" class="btn-common" (click)="batchGrid.exportExcel()" [disabled]="batchGrid.exporting"
+        title="Download these rows as an Excel file">
+        <i class="bi bi-file-earmark-excel"></i> {{ batchGrid.exporting ? 'Exporting...' : 'Export to Excel' }}
+      </button>
+    </span>
+  </div>
+
+
+
+  <app-data-grid #batchGrid [columns]="columns" [rows]="batches" [loading]="loading()" exportName="batches"
+    emptyText="No batches for this filter yet — use Add Batch.">
+    <ng-template gridCell="name" let-b>{{ b.name }}</ng-template>
+    <ng-template gridCell="code" let-b><code>{{ b.code }}</code></ng-template>
+
+    <ng-template gridCell="student_count" let-b>
+      <button type="button" class="count-link" (click)="studentsFor = b" [title]="'Show the students in ' + b.name"
+        [disabled]="b.status !== 'active'">
+        {{ b.student_count ?? 0 }}
+      </button>
+    </ng-template>
+
+    <ng-template gridCell="status" let-b>
+      <span class="status-pill" [class]="b.status">{{ b.status }}</span>
+    </ng-template>
+
+    <ng-template gridCell="teacher" let-b>
+      <span class="" *ngIf="b.current_teacher">{{ b.current_teacher.full_name }}</span>
+      <span class="" *ngIf="!b.current_teacher">Unassigned</span>
+    </ng-template>
+
+    <ng-template gridCell="actions" let-b>
+      <span class="row-actions">
+        <button type="button" class="btn" (click)="addStudentFor = b" title="Add a student to this batch"
+          [disabled]="b.status !== 'active'">Add
+          Student</button>
+        <button type="button" class="btn" title="Edit" aria-label="Edit" (click)="openEdit(b)">
+          Edit
+        </button>
+        <button type="button" class="btn" *ngIf="b.status !== 'active'" title="Activate" aria-label="Activate"
+          (click)="setStatus(b, 'active')">
+          Activate
+        </button>
+        <button type="button" class="btn" *ngIf="b.status === 'active'" title="Deactivate" aria-label="Deactivate"
+          (click)="setStatus(b, 'inactive')">
+          Deactivate
+        </button>
+      </span>
+    </ng-template>
+  </app-data-grid>
+</div>
+
+<app-bulk-upload-modal *ngIf="bulkOpen" title="Bulk upload batches" noun="batch" [fields]="bulkFields" [send]="sendBulk"
+  note="Program Code must match an existing program's code (see the Programs page). Dates use YYYY-MM-DD."
+  (done)="reload()" (closed)="bulkOpen = false"></app-bulk-upload-modal>
+
+<app-batch-form-modal *ngIf="formOpen" [programs]="programs" [programId]="editingBatch ? null : filterProgramId"
+  [batch]="editingBatch" (saved)="onSaved()" (closed)="formOpen = false; editingBatch = null"></app-batch-form-modal>
+
+<app-batch-students-modal *ngIf="studentsFor" [batch]="studentsFor" (changed)="reload()"
+  (closed)="studentsFor = null"></app-batch-students-modal>
+
+<app-add-student-modal *ngIf="addStudentFor" [batch]="addStudentFor" (created)="reload()"
+  (closed)="addStudentFor = null"></app-add-student-modal>

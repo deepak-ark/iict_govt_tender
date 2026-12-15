@@ -1,0 +1,58 @@
+<div class="assignment-page">
+  <div class="page-header">
+    <div>
+      <h1>Teacher Assignment</h1>
+      
+    </div>
+    <span class="header-actions">
+      <button type="button" class="btn-common" (click)="bulkOpen = true"><i class="bi bi-upload"></i> Bulk Upload</button>
+      <button type="button" class="btn-common" (click)="openAssign()">+ Assign Teacher</button>
+      <button type="button" class="btn-common" (click)="assignmentGrid.exportExcel()" [disabled]="assignmentGrid.exporting" title="Download these rows as an Excel file">
+        <i class="bi bi-file-earmark-excel"></i> {{ assignmentGrid.exporting ? 'Exporting...' : 'Export to Excel' }}
+      </button>
+    </span>
+  </div>
+
+  <p class="error-text" *ngIf="error()">{{ error() }}</p>
+
+  <app-data-grid #assignmentGrid
+    [columns]="columns" [rows]="rows" [loading]="loading()" exportName="teacher-assignments"
+    emptyText="No batches assigned yet — use Assign Teacher."
+  >
+    <ng-template gridCell="teacherName" let-r>{{ r.teacherName }}</ng-template>
+    <ng-template gridCell="facultyType" let-r><span class="ftype-pill" [class.guest]="r.facultyType === 'Guest'">{{ r.facultyType }}</span></ng-template>
+
+    <ng-template gridCell="assignedAt" let-r>{{ r.assignedAt ? (r.assignedAt | date:'mediumDate') : '—' }}</ng-template>
+
+    <ng-template gridCell="status" let-r>
+      <span class="status-pill" [class]="r.status">{{ r.status }}</span>
+    </ng-template>
+
+    <ng-template gridCell="actions" let-r>
+      <span class="row-actions">
+        <button type="button" class="btn" (click)="openAssign(r.teacherId)" title="Assign more batches to this teacher"> Assign more</button>
+        <button type="button" class="btn" (click)="reassigning = r" title="Move this batch to another teacher">Reassign</button>
+        <button type="button" class="btn btn-danger-text" (click)="unassign(r)" title="Remove this assignment">Unassign</button>
+      </span>
+    </ng-template>
+  </app-data-grid>
+</div>
+
+<app-bulk-upload-modal
+  *ngIf="bulkOpen" title="Bulk assign teachers" noun="assignment" [fields]="bulkFields" [send]="sendBulk"
+  note="Teacher Email is the faculty member's login email. A batch that already belongs to another teacher is skipped — move those with Reassign."
+  (done)="reload()" (closed)="bulkOpen = false"
+></app-bulk-upload-modal>
+
+<app-assign-teacher-modal
+  *ngIf="assignOpen"
+  [teachers]="teachers" [programs]="programs" [teacherId]="assignTeacherId"
+  (changed)="reload()" (closed)="assignOpen = false"
+></app-assign-teacher-modal>
+
+<app-reassign-batch-modal
+  *ngIf="reassigning as row"
+  [batchId]="row.batchId" [batchName]="row.batchName" [programName]="row.programName"
+  [currentTeacherId]="row.teacherId" [currentTeacherName]="row.teacherName" [teachers]="teachers"
+  (done)="onReassigned()" (closed)="reassigning = null"
+></app-reassign-batch-modal>

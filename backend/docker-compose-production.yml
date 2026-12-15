@@ -1,0 +1,47 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: iict_api_govt_redis
+    network_mode: host
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    network_mode: host
+    container_name: iict_api_govt
+    image: vijayark20001148/iict_govt_tender:09-dec-26
+    ports:
+      - "8083:8083"
+    volumes:
+      - ./storage:/app/storage
+
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8083
+
+  worker:
+    pull_policy: always
+    restart: unless-stopped
+    env_file: .env
+    network_mode: host
+    container_name: iict_api_govt_worker
+    image: vijayark20001148/iict_govt_tender:09-dec-26
+    volumes:
+      - ./storage:/app/storage
+    command: celery -A app.workers.celery_app worker --loglevel=info --concurrency=4
+
+  beat:
+    pull_policy: always
+    restart: unless-stopped
+    env_file: .env
+    network_mode: host
+    container_name: iict_api_govt_beat
+    image: vijayark20001148/iict_govt_tender:09-dec-26
+    command: celery -A app.workers.celery_app beat --loglevel=info --scheduler app.workers.scheduler:DatabaseScheduler

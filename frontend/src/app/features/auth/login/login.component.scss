@@ -1,0 +1,300 @@
+
+.login-shell {
+  --brand: #6a2fcf;
+  --brand-dark: #5a25b3;
+  --ink: #1f1f2e;
+  --muted: #6b6b7b;
+  --line: #dcdce6;
+  --surface: #fafafc;
+
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+  color: var(--ink);
+  background: var(--surface);
+}
+
+/* ---------- Left hero ---------- */
+.login-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 3.5rem 2.75rem 2rem;
+  color: #fff;
+  background:
+ linear-gradient(180deg, rgb(20 16 40 / 12%) 35%, rgba(26, 20, 52, 0.92) 100%), url(/assets/images/tender-search-bg.jpg) center / cover no-repeat;
+  overflow: hidden;
+}
+
+.hero-content {
+  margin-bottom: 1.75rem;
+}
+
+.hero-line {
+  display: block;
+  width: 32px;
+  height: 2px;
+  background: #b48cff;
+  margin-bottom: 1.25rem;
+}
+
+.hero-content h2 {
+  margin: 0 0 1.25rem;
+  font-size: 2rem;
+  line-height: 1.12;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+.hero-content p {
+  margin: 0;
+  max-width: 19rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  opacity: 0.88;
+}
+
+.hero-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.68rem;
+  opacity: 0.85;
+}
+
+/* ---------- Right panel ---------- */
+.login-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 1.5rem 2rem 3rem;
+}
+
+
+.login-form {
+  width: 100%;
+  max-width: 334px;
+  display: flex;
+  flex-direction: column;
+}
+
+.eyebrow {
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--brand);
+  margin-bottom: 0.5rem;
+}
+
+.login-form h1 {
+  margin: 0 0 0.6rem;
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.subtitle {
+  margin: 0 0 1.75rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-bottom: 1.1rem;
+}
+
+.login-form .field-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.input-wrap {
+  position: relative;
+  display: block;
+}
+
+.input-icon {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6b6b7b;
+  pointer-events: none;
+}
+
+.login-form .login-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  padding: 0 1rem 0 2.6rem !important;
+  margin: 0;
+  line-height: normal;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: none;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.login-form .login-input.has-toggle {
+  padding-right: 2.8rem !important;
+}
+
+/* keep browser autofill from tinting the field blue */
+.login-form .login-input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #fff inset;
+  -webkit-text-fill-color: var(--ink);
+}
+
+.login-form .login-input:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(106, 47, 207, 0.15);
+}
+
+.hint {
+  font-size: 0.66rem;
+  color: var(--muted);
+}
+
+/* password toggle */
+.toggle-pw {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #6b6b7b;
+  cursor: pointer;
+}
+
+.toggle-pw:hover {
+  color: var(--ink);
+}
+
+.toggle-pw:focus-visible {
+  outline: 2px solid var(--brand);
+}
+
+.toggle-pw .eye-off {
+  display: none;
+}
+
+.toggle-pw.is-visible .eye-on {
+  display: none;
+}
+
+.toggle-pw.is-visible .eye-off {
+  display: block;
+}
+
+/* remember / forgot */
+.form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.25rem 0 1.5rem;
+  font-size: 0.72rem;
+}
+
+.remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.remember input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--brand);
+}
+
+.forgot {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.forgot:hover {
+  text-decoration: underline;
+}
+
+.error-text {
+  color: #c0392b;
+  font-size: 0.82rem;
+  margin: 0 0 0.9rem;
+}
+
+/* submit */
+.login-form .submit-btn {
+  width: 100%;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--brand);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.login-form .submit-btn:hover:not(:disabled) {
+  background: var(--brand-dark);
+}
+
+.login-form .submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.small {
+  font-size: 0.75rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .login-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .login-hero {
+    display: none;
+  }
+
+  .login-main {
+    padding-top: 2.5rem;
+  }
+
+  .login-logo {
+    margin-bottom: 2rem;
+  }
+}

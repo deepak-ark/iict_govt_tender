@@ -1,0 +1,40 @@
+<div class="approved-main">
+  <div class="page-header mb-2">
+    <div>
+      <h1>Approved Student Resumes &amp; Portfolios</h1>
+     
+    </div>
+    <span class="header-actions">
+      <button type="button" class="btn-common" (click)="grid.exportExcel()" [disabled]="grid.exporting" title="Download these rows as an Excel file"><i class="bi bi-file-earmark-excel"></i> {{ grid.exporting ? 'Exporting…' : 'Export to Excel' }}</button>
+    </span>
+  </div>
+
+  <app-data-grid #grid
+    [columns]="columns" [rows]="rows" [loading]="loading()" exportName="approved-students"
+    [exportable]="false"
+    emptyText="No pending or approved student records yet."
+  >
+    <ng-template gridCell="name" let-s>{{ s.first_name }} {{ s.last_name }}</ng-template>
+    <ng-template gridCell="email" let-s>{{ s.email || '—' }}</ng-template>
+    <ng-template gridCell="phone" let-s>{{ s.phone || '—' }}</ng-template>
+    <ng-template gridCell="program_name" let-s>{{ s.program_name || '—' }}</ng-template>
+    <ng-template gridCell="batch_name" let-s>{{ s.batch_name || '—' }}</ng-template>
+    <ng-template gridCell="linkedin_url" let-s><a *ngIf="s.linkedin_url" [href]="s.linkedin_url" target="_blank" rel="noopener">LinkedIn</a><span *ngIf="!s.linkedin_url">—</span></ng-template>
+    <ng-template gridCell="approval_status" let-s><span class="status-pill" [class]="s.approval_status">{{ statusLabel(s.approval_status) }}</span></ng-template>
+    <ng-template gridCell="resume_status" let-s><span class="status-pill" [class]="s.resume_status.toLowerCase()">{{ s.resume_status }}</span></ng-template>
+    <ng-template gridCell="actions" let-s>
+      <span class="row-actions">
+        <button type="button" class="btn" *ngIf="s.resume_pdf" (click)="viewCv(s)">View CV</button>
+        <span class="muted small" *ngIf="!s.resume_pdf">Not generated</span>
+      </span>
+    </ng-template>
+  </app-data-grid>
+
+  <app-cv-preview-modal
+    [resume]="viewing?.resume ?? null"
+    [studentName]="viewing ? fullName(viewing.student) : ''"
+    [studentCode]="viewing?.student?.student_code ?? ''"
+    [programme]="viewing?.student?.program_name ?? ''"
+    (closed)="closeCv()"
+  ></app-cv-preview-modal>
+</div>

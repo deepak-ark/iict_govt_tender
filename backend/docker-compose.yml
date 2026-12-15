@@ -1,0 +1,43 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: IICT_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    container_name: IICT_container
+    image: iict
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./storage:/app/storage
+
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8080
+
+  worker:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    container_name: IICT_container_worker
+    image: iict
+    volumes:
+      - ./storage:/app/storage
+    command: celery -A app.workers.celery_app worker --loglevel=info --concurrency=4
+
+  beat:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    container_name: IICT_container_beat
+    image: iict
+    command: celery -A app.workers.celery_app beat --loglevel=info --scheduler app.workers.scheduler:DatabaseScheduler

@@ -1,0 +1,88 @@
+<div class="gr-page" *ngIf="profile">
+
+  <header class="gr-hero">
+    <div>
+      <h1>Generate Resume</h1>
+         </div>
+    <a class="btn gr-back" routerLink="/wizard/declaration">&larr; Back to Declaration</a>
+  </header>
+
+  <p class="gr-warn" *ngIf="!canGenerate">
+    Add your name on the <a routerLink="/wizard/personal-info">Personal Information</a> step before generating a resume.
+  </p>
+
+  <div class="gr-cards" *ngIf="canGenerate">
+    <!-- ATS resume -->
+    <section class="gr-card">
+      <span class="gr-step">1</span>
+      <div class="gr-card-body">
+        <h2>ATS 1-Page Resume</h2>
+        <p>A clean, one-page PDF built from your profile and designed to pass applicant-tracking systems. You choose the
+          design when you generate.</p>
+        <ul class="gr-points">
+          <li>Role you are targeting under your name</li>
+          <li>IICT programme, batch and year of passing</li>
+          <li>Preview first, then download as PDF</li>
+        </ul>
+        <button class="btn btn-primary primary gr-cta" type="button" (click)="openChooser('pdf')"
+          [disabled]="busy || pdfCount > 0"
+          [title]="pdfCount > 0 ? 'You can generate your ATS resume only once.' : ''">Generate ATS Resume</button>
+      </div>
+    </section>
+
+    <!-- Website: hidden for now (not deleted). To bring it back, remove the comment markers around this section.
+    <section class="gr-card">
+      <span class="gr-step">2</span>
+      <div class="gr-card-body">
+        <h2>Portfolio Website</h2>
+        <p>A modern, shareable single-page portfolio website built directly from your own profile - no template to pick,
+          no sample page. It is generated and published in one click.</p>
+        <button class="btn btn-primary primary gr-cta" type="button" (click)="generateWebsite()" [disabled]="busy">
+          {{ generatingWebsite() ? 'Generating your website…' : (latestWebsite ? 'Regenerate Website' : 'Generate Website') }}
+        </button>
+        <p class="gr-error" *ngIf="error() && websiteError">{{ error() }}</p>
+
+        <div class="gr-live" *ngIf="latestWebsite as site">
+          <strong>Your portfolio website is live</strong>
+
+          <p *ngIf="portfolioAutoFilled()">Saved as your Portfolio Website on the Contact &amp; Professional Links step.
+          </p>
+          <div class="gr-live-actions">
+            <a class="btn-common" [href]="publicUrl(site)" target="_blank" rel="noopener">Open</a>
+            <button class="btn-common" type="button" (click)="downloadWebsiteHtml(site)">Download HTML</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    End of hidden Website section. -->
+  </div>
+
+  <p class="gr-error" *ngIf="error() && !choosing && !websiteError">{{ error() }}</p>
+
+  <!-- History -->
+  <section class="gr-history" *ngIf="canGenerate && generated.length">
+    <h2>Previously generated <span>{{ generated.length }}</span></h2>
+    <div class="gr-row" *ngFor="let g of generated">
+      <span class="gr-kind" [class.web]="g.kind === 'website'">{{ g.kind === 'pdf' ? 'ATS PDF' : 'Website' }}</span>
+      <div class="gr-meta">
+        <strong>{{ templateName(g.template_code) }}</strong>
+        <span>{{ g.created_at | date:'MMM d, y, h:mm a':'Asia/Kolkata' }}</span>
+      </div>
+      <div class="gr-actions">
+        <button class="btn-common" type="button" *ngIf="g.kind === 'pdf'" (click)="viewPastPdf(g)">View </button>
+        <ng-container *ngIf="g.kind === 'website'">
+          <a class="btn-common" [href]="publicUrl(g)" target="_blank" rel="noopener">Open</a>
+          <button class="btn-common" type="button" (click)="downloadWebsiteHtml(g)">Download</button>
+        </ng-container>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Choose your CV template -->
+<app-template-chooser-modal *ngIf="choosing" [templates]="templates" [(selected)]="selectedTemplate" [mode]="choosing"
+  [busy]="busy" [error]="error()" (confirm)="confirmChoice()" (closed)="closePopups()"></app-template-chooser-modal>
+
+<app-cv-preview-modal [resume]="previewResume" [templateName]="templateName(previewResume?.template_code)"
+  [studentName]="(profile?.first_name || '') + ' ' + (profile?.last_name || '')"
+  [studentCode]="profile?.student_code || ''" (closed)="previewResume = null"></app-cv-preview-modal>

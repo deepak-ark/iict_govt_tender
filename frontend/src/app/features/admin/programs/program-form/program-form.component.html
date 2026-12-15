@@ -1,0 +1,176 @@
+<div class="program-form-page">
+  <a class="back-link" routerLink="/admin/programs">&larr; All programs</a>
+  <h1>{{ isEditMode ? 'Edit Program' : 'Add Program' }}</h1>
+
+  <!-- Basic info -->
+  <section class="basic-card">
+    <div class="fields-grid">
+      <label class="field">
+        <span>Program name</span>
+        <input type="text" [(ngModel)]="basic.name" name="name" placeholder="e.g. UG Diploma in Interactive Video Game Design & Development" />
+      </label>
+      <label class="field">
+        <span>Program code</span>
+        <input type="text" [(ngModel)]="basic.code" name="code" [disabled]="isEditMode" placeholder="e.g. UG-GAME-DEV" />
+      </label>
+      <label class="field">
+        <span>Duration</span>
+        <input type="text" [(ngModel)]="basic.duration_label" name="duration" placeholder="e.g. 24 Months" />
+      </label>
+      <label class="field ">
+        <span>Tagline</span>
+        <input type="text" [(ngModel)]="basic.tagline" name="tagline" placeholder="e.g. From Imagination to Interactive Reality…" />
+      </label>
+      <!-- <label class="field">
+        <span>Short description <span class="hint">(shown on the programs listing card)</span></span>
+        <textarea rows="4" [(ngModel)]="basic.short_description" name="shortDescription" maxlength="300"></textarea>
+      </label>
+      <label class="field ">
+        <span>Full description</span>
+        <textarea rows="4" [(ngModel)]="basic.description" name="description"></textarea>
+      </label> -->
+    </div>
+    <div class="fields-grid mt-3">
+      <label class="field">
+        <span>GitHub Profile</span>
+        <input type="url" [(ngModel)]="basic.github_url" name="githubUrl" placeholder="https://github.com/…" />
+      </label>
+      <label class="field">
+        <span>YouTube Showreel</span>
+        <input type="url" [(ngModel)]="basic.youtube_url" name="youtubeUrl" placeholder="https://youtube.com/…" />
+      </label>
+      <label class="field">
+        <span>ArtStation Profile</span>
+        <input type="url" [(ngModel)]="basic.artstation_url" name="artstationUrl" placeholder="https://artstation.com/…" />
+      </label>
+      <label class="field">
+        <span>Behance Profile</span>
+        <input type="url" [(ngModel)]="basic.behance_url" name="behanceUrl" placeholder="https://behance.net/…" />
+      </label>
+    </div>
+    <p class="muted small mb-0">These links pre-fill the matching fields on a student's Contact &amp; Professional Links step when they select this programme.</p>
+
+    <div class="field mt-3">
+      <span>Suggested soft skills <span class="hint">(students pick from these on the Professional &amp; Soft Skills step)</span></span>
+      <div class="tag-chips" *ngIf="softSkills.length">
+        <span class="tag-chip" *ngFor="let s of softSkills; let i = index">
+          {{ s }}
+          <button type="button" class="tag-chip-x" (click)="removeSoftSkill(i)" [attr.aria-label]="'Remove ' + s">&times;</button>
+        </span>
+      </div>
+      <input
+        type="text" [(ngModel)]="newSoftSkill" name="newSoftSkill" (keydown.enter)="$event.preventDefault(); addSoftSkill()"
+        placeholder="Type a skill and press Enter, e.g. Problem Solving (separate several with commas)"
+      />
+    </div>
+
+    <div class="fields-grid-2 mt-3">
+        <label class="field">
+        <span>Short description <span class="hint">(shown on the programs listing card)</span></span>
+        <textarea rows="2" [(ngModel)]="basic.short_description" name="shortDescription" maxlength="300"></textarea>
+      </label>
+      <label class="field ">
+        <span>Full description</span>
+        <textarea rows="4" [(ngModel)]="basic.description" name="description"></textarea>
+      </label>
+    </div>
+
+    <p class="error-text" *ngIf="error()">{{ error() }}</p>
+
+    <div class="basic-actions">
+      <button type="button" class="btn-common" (click)="saveBasic()" [disabled]="saving() || !basic.name || !basic.code">
+        {{ saving() ? 'Saving…' : (saved() ? 'Saved ✓' : (isEditMode ? 'Save changes' : 'Create program')) }}
+      </button>
+      <span class="muted small" *ngIf="!isEditMode">Program details and the cover image unlock once the program is created.</span>
+    </div>
+  </section>
+
+  <!-- Cover image: the big top-of-card image on the listing page -->
+  <section class="basic-card cover-card mt-3" *ngIf="program">
+    <span class="card-label">Cover image</span>
+    <div class="cover-row">
+      <div class="cover-preview" [class.empty]="!program.cover_image_url">
+        <img *ngIf="program.cover_image_url" [src]="mediaUrl(program.cover_image_url)" alt="" />
+        <span *ngIf="!program.cover_image_url">No cover image yet</span>
+      </div>
+      <div class="cover-controls">
+        <label class="btn-common">
+          {{ program.cover_image_url ? 'Change image' : 'Upload image' }}
+          <input type="file" accept=".png,.jpg,.jpeg,.webp" hidden (change)="onCoverFileSelected($event)" [disabled]="coverUploading()" />
+        </label>
+        <button type="button" class="btn-common" *ngIf="program.cover_image_url" (click)="removeCoverImage()">Remove</button>
+        <p class="muted small m-0">PNG, JPG, or WEBP, up to 5 MB. Shown at the top of the program's listing card.</p>
+        <p class="error-text m-0" *ngIf="coverError()">{{ coverError() }}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Program details: left tab nav + right content panel, matching the
+       program-detail reference design -->
+  <section class="details-layout" *ngIf="program">
+    <aside class="detail-tabs">
+      <button
+        type="button" *ngFor="let tab of tabs" class="detail-tab"
+        [class.active]="activeTab() === tab.id" (click)="activeTab.set(tab.id); detailError.set(null)"
+      >{{ tab.label }}</button>
+    </aside>
+
+    <div class="detail-panel">
+      <p class="error-text detail-error" *ngIf="detailError()">{{ detailError() }}</p>
+
+      <ng-container [ngSwitch]="activeTab()">
+
+        <app-point-list-editor
+          *ngSwitchCase="'objectives'"
+          title="Program Objectives" placeholder="e.g. Build a strong understanding of game design, player experience, and gameplay systems"
+          [items]="program.objectives" [busy]="detailBusy()"
+          (add)="addPoint('objectives', $event)" (remove)="removePoint('objectives', $event)"
+        ></app-point-list-editor>
+
+        <app-point-list-editor
+          *ngSwitchCase="'features'"
+          title="Key Course Features" placeholder="e.g. Specialization in Video Game Design, Art & Asset Creation"
+          [items]="program.features" [busy]="detailBusy()"
+          (add)="addPoint('features', $event)" (remove)="removePoint('features', $event)"
+        ></app-point-list-editor>
+
+        <app-point-list-editor
+          *ngSwitchCase="'usps'"
+          title="Why Choose Us? (USP)" placeholder="e.g. High-end Alienware workstations for practicals with dual monitors"
+          [items]="program.usps" [busy]="detailBusy()"
+          (add)="addPoint('usps', $event)" (remove)="removePoint('usps', $event)"
+        ></app-point-list-editor>
+
+        <app-point-list-editor
+          *ngSwitchCase="'enrollment'"
+          title="Enrollment Process" placeholder="e.g. Application: Submit your application with a 10th or 12th pass certificate"
+          [items]="program.enrollment_steps" [busy]="detailBusy()"
+          (add)="addPoint('enrollmentSteps', $event)" (remove)="removePoint('enrollmentSteps', $event)"
+        ></app-point-list-editor>
+
+        <div *ngSwitchCase="'opportunities'" class="opportunities-editor">
+          <h3>Career Opportunities</h3>
+          <p class="muted small">Group roles by category (e.g. "Art &amp; Asset Creation") &mdash; each category gets its own dynamic role list.</p>
+
+          <div class="category-block" *ngFor="let category of program.opportunity_categories">
+            <div class="category-header">
+              <strong>{{ category.name }}</strong>
+              <button type="button" class="point-remove" (click)="removeCategory(category)" aria-label="Remove category">&times;</button>
+            </div>
+            <app-point-list-editor
+              [items]="category.roles" [busy]="detailBusy()" placeholder="e.g. Intern – Previz Artist / 3D Artist / Game Artist"
+              (add)="addRole(category, $event)" (remove)="removeRole(category, $event)"
+            ></app-point-list-editor>
+          </div>
+          <p class="empty-note" *ngIf="!program.opportunity_categories.length">No categories yet &mdash; add one below.</p>
+
+          <div class="point-add-row category-add-row">
+            <input class="point-input" type="text" [(ngModel)]="newCategoryName" placeholder="New category name, e.g. Design & Development" />
+            <button type="button" class="btn-common" (click)="addCategory()" [disabled]="addingCategory() || !newCategoryName.trim()">+ Add Category</button>
+          </div>
+        </div>
+
+      </ng-container>
+    </div>
+  </section>
+</div>

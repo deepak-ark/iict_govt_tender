@@ -1,0 +1,78 @@
+    <section class="panel card personal-1">
+      <div class="panel-head">
+        <h1>Projects</h1>
+        <span class="pill-note">Add latest project first</span>
+      </div>
+      <p #errorBox class="error-text error-highlight" role="alert" *ngIf="error()">
+        <span class="error-icon" aria-hidden="true">!</span>
+        <span>{{ error() }}</span>
+      </p>
+      <p class="muted" *ngIf="locked">Your profile has been approved, so your projects can no longer be edited.</p>
+
+      <datalist id="curriculumProjects">
+        <option *ngFor="let p of curriculumProjects" [value]="p.title"></option>
+      </datalist>
+
+      <fieldset class="edu-list" [disabled]="locked">
+        <div class="edu-card" *ngFor="let c of cards; let i = index; trackBy: trackByIndex">
+          <div class="edu-card-head">
+            <span class="edu-card-title">{{ heading(i) }}</span>
+            <button class="edu-remove" type="button" (click)="remove(i)"
+              *ngIf="!locked && (cards.length > 1 || c.id)">Remove</button>
+          </div>
+
+          <div class="row g-3">
+            <label class="edu-field col-12 col-md-6">
+              <span class="edu-label">Title <span class="required">*</span></span>
+              <input class="form-control" type="text" [name]="'title' + i" [(ngModel)]="c.title"
+                (ngModelChange)="onTitleChange(c)" list="curriculumProjects" maxlength="200" />
+            </label>
+            <label class="edu-field col-12 col-md-6">
+              <span class="edu-label">Type <span class="required">*</span></span>
+              <select class="form-select" [name]="'type' + i" [(ngModel)]="c.project_type">
+                <option [ngValue]="null">&mdash; Select &mdash;</option>
+                <option *ngFor="let t of projectTypes" [value]="t">{{ t }}</option>
+              </select>
+            </label>
+            <label class="edu-field col-12 col-md-6">
+              <span class="edu-label">Role <span class="required">*</span></span>
+              <input class="form-control" type="text" [name]="'role' + i" [(ngModel)]="c.role" maxlength="100" />
+            </label>
+            <label class="edu-field col-12 col-md-6">
+              <span class="edu-label">Tools Used <span class="required">*</span></span>
+              <input class="form-control" type="text" [name]="'tools' + i" [(ngModel)]="c.tools" maxlength="255" />
+            </label>
+          </div>
+
+          <label class="edu-field">
+            <span class="edu-label">Description &amp; contribution (one bullet per line) <span class="required">*</span></span>
+            <textarea class="form-control" rows="4" [name]="'description' + i" [(ngModel)]="c.description"
+              [attr.maxlength]="descriptionMax"></textarea>
+            <span class="char-count text-end d-block" [class.over]="descriptionLength(c) > descriptionGuide">
+              {{ descriptionLength(c) }}/{{ descriptionGuide }}
+            </span>
+          </label>
+
+          <label class="edu-field mb-0">
+            <span class="edu-label">Project Link</span>
+            <input class="form-control" type="url" [name]="'link' + i" [(ngModel)]="c.project_url"
+              placeholder="https://…" maxlength="300" />
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="text-center" *ngIf="!locked">
+        <button class="add btn mt-3" type="button" (click)="add()">+ Add Project</button>
+        <p class="muted small mt-2 mb-0">Only the latest two projects appear on the generated CV; the rest stay on your
+          profile and portfolio. Keep descriptions near {{ descriptionGuide }} characters so they fit.</p>
+      </div>
+    </section>
+
+    <div class="actions d-flex flex-wrap gap-2">
+      <a class="btn" routerLink="/wizard/software-skills">&larr; Back</a>
+      <!-- <button class="btn" type="button" (click)="save()" [disabled]="saving" *ngIf="!locked">
+        {{ saving ? 'Saving…' : (saved ? 'Saved ✓' : 'Save') }}
+      </button> -->
+      <button class="primary btn btn-primary" type="button" (click)="next()" [disabled]="saving">Next &rarr;</button>
+    </div>
+  

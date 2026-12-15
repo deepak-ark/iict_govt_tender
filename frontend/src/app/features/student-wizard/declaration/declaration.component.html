@@ -1,0 +1,163 @@
+<div class="personal-1 panel card">
+  <section class="mb-3">
+    <div class="declaration-header">
+      <h1>Student Declaration</h1>
+      <span class="pill-note mandatory-pill">MANDATORY</span>
+    </div>
+
+    <div class="software-row" *ngFor="let line of lines">
+      <label class="chip-check">
+        <input type="checkbox" [checked]="!!accepted[line.id]" (change)="toggle(line)" [disabled]="locked" />
+        {{ line.text }}
+      </label>
+    </div>
+    <p class="empty-note" *ngIf="!lines.length">No declaration lines configured for your programme yet.</p>
+
+    <div class="fields row gy-3 declaration-signature" style="border-top:none">
+      <label class="field col-12 col-md-6">
+        <span class="form-label">Student Name</span>
+        <input class="form-control" type="text" [value]="studentName" readonly />
+      </label>
+      <label class="field col-12 col-md-6">
+        <span class="form-label">Date</span>
+        <input class="form-control" type="date" [value]="today" readonly />
+      </label>
+    </div>
+  </section>
+
+  <section class="mb-3" *ngIf="checklist">
+    <h2>Ready to finish?</h2>
+    <p class="muted">
+      Review the checklist to see what will appear on your one-page CV, generate your ATS resume, then submit for
+      faculty approval.
+    </p>
+    <div class="attempts" *ngIf="requestSummary && requestSummary.max_submissions" [class.blocked]="blocked">
+      <span class="attempts-dots" aria-hidden="true">
+        <i *ngFor="let n of attemptSlots" [class.used]="n <= (requestSummary.submissions_used || 0)"></i>
+      </span>
+      <span *ngIf="!blocked">Faculty-approval submissions used: <b>{{ requestSummary.submissions_used }}</b> of {{
+        requestSummary.max_submissions }}
+        <ng-container *ngIf="requestSummary.submissions_left === 1"> &mdash; this is your last attempt, so check
+          everything first.</ng-container></span>
+      <span *ngIf="blocked"><b>Profile blocked.</b> Both submissions were used without approval, so you can no longer
+        edit or submit. </span>
+    </div>
+    <div class="alert alert-warning mb-3" *ngIf="isChangesRequested && !blocked && !awaitingReview" style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:8px;padding:12px 16px;">
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <i class="bi bi-exclamation-triangle-fill" style="font-size:1.1rem;color:#d97706;"></i>
+        <strong>Action Required &mdash; Resume Revision &amp; Resubmission:</strong>
+      </div>
+      <div>Faculty reviewed your submission and requested corrections before approval.</div>
+      <div *ngIf="lastFacultyRemarks" class="mt-2 p-2" style="background:#fef3c7;border-radius:6px;font-style:italic;color:#78350f;">
+        <strong>Faculty remarks:</strong> "{{ lastFacultyRemarks }}"
+      </div>
+      <div class="mt-2 small" style="color:#78350f;">
+        Please make the necessary changes to your profile, generate an updated resume, and click <strong>Resubmit for Faculty Approval</strong>.
+      </div>
+    </div>
+    <p class="error-text" *ngIf="submitError()">{{ submitError() }}</p>
+    <p class="success-text" *ngIf="submitted()">Submitted for faculty review. You'll be notified once it's reviewed.</p>
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+      <button class="primary btn btn-primary" type="button" (click)="openChecklist()" [disabled]="blocked">
+        Review checklist &amp; generate resume &rarr;
+      </button>
+      <button class="btn" type="button" (click)="submit()"
+        [disabled]="!checklist.ready_to_submit || submitting() || submitted() || blocked || awaitingReview">
+        {{ submitting() ? 'Submitting…' : ((requestSummary && (requestSummary.submissions_used || 0) > 0) ? 'Resubmit for Faculty Approval' : 'Submit for Faculty Approval') }}
+      </button>
+     
+        <span class=" small" *ngIf="awaitingReview && !submitted() && !blocked">Awaiting faculty review &mdash; you
+        can submit again once it has been reviewed.</span>
+      <span class=" small" *ngIf="!checklist.ready_to_submit && !submitted() && !blocked && !awaitingReview">
+        {{ blockingCount }} required item(s) left &mdash; open the checklist to see them.
+      </span>
+    
+    </div>
+  </section>
+
+  <section *ngIf="requestSummary">
+
+    <div class="entry-list" *ngIf="requestSummary.requests.length">
+      <div class="entry-row" *ngFor="let r of requestSummary.requests">
+        <div>
+          <strong>Submitted {{ r.submitted_at | date:'mediumDate' }}</strong>
+          <div class="muted small" *ngIf="r.comments">{{ r.comments }}</div>
+        </div>
+        <span class="status-pill" [class]="r.status">{{ r.status }}</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="actions d-flex flex-wrap gap-2">
+  <a class="btn" routerLink="/wizard/soft-skills">&larr; Back</a>
+</div>
+
+
+<!-- "Before you generate" checklist popup -->
+<div class="checklist-modal" *ngIf="checklistOpen()" (click)="closeChecklist()" role="dialog" aria-modal="true"
+  aria-labelledby="checklistTitle">
+  <div class="checklist-modal-panel" (click)="$event.stopPropagation()">
+    <header class="checklist-modal-head text-center">
+      <h2 id="checklistTitle">Before you generate &mdash; quick checklist</h2>
+      <p>Confirm what will appear on your one-page CV. You can still go back and edit anything.</p>
+    </header>
+
+    <div class="checklist-modal-body" *ngIf="checklist; else loading">
+      <div class="check-card" *ngFor="let item of checklist.items" [class.warn]="isWarning(item)"
+        [class.missing]="item.blocking !== false && !item.satisfied">
+        <span class="check-icon" aria-hidden="true">{{ isWarning(item) ? '!' : '✓' }}</span>
+        <div>
+          <div class="check-title">{{ item.label }}</div>
+          <div class="check-detail" *ngIf="item.detail">{{ item.detail }}</div>
+        </div>
+      </div>
+    </div>
+    <ng-template #loading>
+      <div class="checklist-modal-body">
+        <p class="muted">Loading your checklist…</p>
+      </div>
+    </ng-template>
+
+    <div class="checklist-modal-status modal-check-list"
+      *ngIf="justGenerated() || generateError() || locked || latestPdf()">
+      <div class="checklist-status-row" *ngIf="latestPdf() && !justGenerated()">
+        <p class="small mb-0">Latest ATS resume: <strong>{{ templateName(latestPdf()!.template_code) }}</strong></p>
+        <a class="btn-common" href="javascript:void(0)" (click)="previewOpen.set(true)">View</a>
+      </div>
+      <div class="checklist-status-row success" *ngIf="justGenerated()">
+        <p class="success-text mb-0">ATS resume generated.</p>
+        <a class="btn-common" href="javascript:void(0)" (click)="previewOpen.set(true)">View</a>
+      </div>
+      <p class="error-text " *ngIf="generateError()">{{ generateError() }}</p>
+      <p class="muted " *ngIf="locked">Your profile is approved, so the resume can no longer be regenerated.</p>
+    </div>
+
+    <footer class="checklist-modal-foot">
+      <button class="btn-common" type="button" (click)="closeChecklist()"
+        [disabled]="generating()">&larr; Go back &amp; edit</button>
+      <div class="checklist-modal-actions" *ngIf="!locked">
+        <button class="primary btn btn-primary gen-btn" type="button" (click)="openChooser()"
+          [disabled]="generating() || atsAlreadyGenerated"
+          [title]="atsAlreadyGenerated ? 'You can generate your ATS resume only once.' : ''">
+          <svg class="gen-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+            <path d="M14 3v5h5M9 13h6M9 17h6" />
+          </svg>
+          Generate ATS Resume &rarr;
+        </button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- Generate ATS Resume -> choose the template first -->
+<app-template-chooser-modal *ngIf="chooserOpen()" [templates]="templates" [(selected)]="selectedTemplate" mode="pdf"
+  [busy]="generating()" [error]="generateError()" (confirm)="generateAts()"
+  (closed)="chooserOpen.set(false)"></app-template-chooser-modal>
+
+<app-cv-preview-modal [resume]="previewOpen() ? latestPdf() : null"
+  [templateName]="templateName(latestPdf()?.template_code)" [studentName]="studentName" [studentCode]="studentCode"
+  [programme]="programmeName" (closed)="previewOpen.set(false)"></app-cv-preview-modal>

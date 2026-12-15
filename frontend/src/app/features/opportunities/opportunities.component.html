@@ -1,0 +1,154 @@
+<div class="opp-page">
+
+  <!-- Header -->
+  <header class="opp-header">
+    <div class="opp-header-title">
+      <span class="opp-logo" aria-hidden="true">✦</span>
+      <div>
+        <h1>Placement Opportunities</h1>
+        <p>Matched to your course, your skills and your prioritised target roles. The AI suggests entry-level openings for each role,
+          and real listings from your programme's sources appear alongside them.</p>
+      </div>
+    </div>
+    <button type="button" class="opp-ai-btn" (click)="findWithAi(true)" [disabled]="suggesting()">
+      <span class="spark" aria-hidden="true">✦</span> {{ suggesting() ? 'Finding openings…' : 'Find openings with AI' }}
+    </button>
+  </header>
+
+  <!-- Summary -->
+  <div class="opp-stats" *ngIf="summary">
+    <div class="opp-stat"><strong>{{ summary.recommended_count }}</strong><span>Recommended</span></div>
+    <div class="opp-stat applied"><strong>{{ summary.applied_count }}</strong><span>Applied</span></div>
+    <div class="opp-stat inprog"><strong>{{ summary.in_progress_count }}</strong><span>In progress</span></div>
+    <div class="opp-stat selected"><strong>{{ summary.selected_count }}</strong><span>Selected</span></div>
+    <a class="opp-stat link" routerLink="/application-history"><strong>{{ summary.total_applications
+        }}</strong><span>Application history &rarr;</span></a>
+  </div>
+
+  <p class="opp-notice" *ngIf="notice()">{{ notice() }}</p>
+
+  <!-- Filters -->
+  <div class="opp-filters" *ngIf="jobs.length">
+    <div class="opp-roles" *ngIf="roles.length">
+      <button type="button" class="opp-role" [class.on]="!roleFilter" (click)="roleFilter = null">All roles</button>
+      <button type="button" class="opp-role" *ngFor="let r of roles" [class.on]="roleFilter === r"
+        (click)="roleFilter = r">
+        <i>{{ roleCount(r) }}</i>{{ r }}
+      </button>
+    </div>
+    <div class="opp-selects">
+      <label>Type
+        <select [(ngModel)]="typeFilter" name="typeFilter">
+          <option value="">All</option>
+          <option *ngFor="let t of types" [value]="t">{{ typeLabel(t) }}</option>
+        </select>
+      </label>
+      <label>Sort by
+        <select [(ngModel)]="sortBy" name="sortBy">
+          <option value="match">Best match</option>
+          <option value="priority">Role priority</option>
+        </select>
+      </label>
+      <span class="opp-count">{{ shown.length }} {{ shown.length === 1 ? 'opportunity' : 'opportunities' }}</span>
+    </div>
+  </div>
+
+  <!-- Loading / AI working -->
+  <div class="opp-working" *ngIf="loading || suggesting()">
+    <span class="opp-spinner" aria-hidden="true"></span>
+    <div>
+      <strong>{{ suggesting() ? 'Finding opportunities for your course and target roles…' : 'Loading your
+        opportunities…' }}</strong>
+      <p *ngIf="suggesting()">The AI is working out entry-level openings for your prioritised roles. This takes a few
+        seconds.</p>
+    </div>
+  </div>
+
+  <div class="opp-empty" *ngIf="!loading && !suggesting() && !shown.length">
+    <strong>No opportunities yet</strong>
+    <p>Pick your target job roles in your profile, then let the AI suggest openings for them.</p>
+    <button type="button" class="btn btn-primary primary" (click)="findWithAi(true)">Find openings with AI</button>
+  </div>
+
+  <!-- Cards -->
+  <article class="opp-card" *ngFor="let m of shown" [class.is-applied]="m.application_status === 'applied'">
+    <div class="opp-ring" [class]="'opp-ring ' + band(m)" [style.--p]="pct(m.match_score)">
+      <div><strong>{{ pct(m.match_score) }}<small>%</small></strong><span>match</span></div>
+    </div>
+
+    <div class="opp-main">
+      <div class="opp-top">
+        <h2>{{ m.job.job_title }}</h2>
+        <span class="opp-tag ai" *ngIf="isAi(m)">✦ AI suggested</span>
+        <span class="opp-tag live" *ngIf="!isAi(m)">Live listing</span>
+        <span class="opp-tag prio" *ngIf="m.role_priority">Priority #{{ m.role_priority }}</span>
+        <span class="opp-tag done" *ngIf="m.application_status === 'applied'">Applied ✓</span>
+      </div>
+
+      <p class="opp-company" *ngIf="m.job.company_name">{{ m.job.company_name }}</p>
+      <p class="opp-for" *ngIf="m.job.suggested_role">For your target role <strong>{{ m.job.suggested_role }}</strong>
+      </p>
+
+      <div class="opp-meta">
+        <span *ngIf="m.job.employment_type">{{ typeLabel(m.job.employment_type) }}</span>
+        <span *ngIf="m.job.experience_required">{{ m.job.experience_required }}</span>
+        <span *ngIf="m.job.work_mode">{{ m.job.work_mode }}</span>
+        <span *ngIf="m.job.location && m.job.location.toLowerCase() !== (m.job.work_mode || '').toLowerCase()">{{
+          m.job.location }}</span>
+        <span *ngIf="m.job.posted_at">{{ m.job.posted_at }}</span>
+      </div>
+
+      <p class="opp-desc" *ngIf="m.job.description">{{ m.job.description }}</p>
+
+      <!-- Skills: green = you have it -->
+      <div class="opp-skills" *ngIf="m.job.required_skills.length || m.job.preferred_skills.length">
+        <span class="opp-skills-label">Skills</span>
+        <span class="sk have" *ngFor="let s of m.matched_skills">✓ {{ s }}</span>
+        <span class="sk need" *ngFor="let s of m.missing_skills">{{ s }}</span>
+        <span class="sk pref" *ngFor="let s of m.job.preferred_skills">{{ s }}</span>
+      </div>
+      <p class="opp-legend" *ngIf="m.job.required_skills.length">
+        <span class="sk have">✓ you have</span> <span class="sk need">to build</span> <span class="sk pref">nice to
+          have</span>
+      </p>
+
+      <div class="opp-employers" *ngIf="employers(m).length">
+        <span class="opp-skills-label">Typically hired by</span>
+        <span *ngFor="let e of employers(m)">{{ e }}</span>
+      </div>
+
+      <!-- Breakdown -->
+      <button type="button" class="opp-more" (click)="toggle(m)">{{ open.has(m.job.id) ? 'Hide' : 'Show' }} match
+        breakdown</button>
+      <div class="opp-bars" *ngIf="open.has(m.job.id)">
+        <div><span>Required skills</span><i><b [style.width.%]="pct(m.required_skill_score)"></b></i><em>{{
+            pct(m.required_skill_score) }}%</em></div>
+        <div><span>Preferred skills</span><i><b [style.width.%]="pct(m.preferred_skill_score)"></b></i><em>{{
+            pct(m.preferred_skill_score) }}%</em></div>
+        <div><span>Career fit</span><i><b [style.width.%]="pct(m.program_career_score)"></b></i><em>{{
+            pct(m.program_career_score) }}%</em></div>
+      </div>
+
+      <!-- Actions -->
+      <div class="opp-actions">
+        <ng-container *ngIf="isAi(m); else live">
+          <span class="opp-search-label">Search live openings:</span>
+          <button type="button" class="btn" *ngFor="let l of searchLinks(m)" (click)="go(m, l.url)">{{ l.name }}
+            &rarr;</button>
+        </ng-container>
+        <ng-template #live>
+          <button type="button" class="btn" (click)="viewJob(m)">View job &rarr;</button>
+        </ng-template>
+        <button type="button" class="btn btn-primary primary" (click)="markApplied(m)"
+          [disabled]="m.application_status === 'applied'">
+          {{ m.application_status === 'applied' ? 'Applied ✓' : 'Mark as applied' }}
+        </button>
+      </div>
+    </div>
+  </article>
+
+  <!-- <p class="opp-foot" *ngIf="shown.length">
+    AI-suggested opportunities describe the kind of role and employers that suit your course; they are not confirmed vacancies. Use the
+    search links to find current openings, then mark the ones you apply to.
+  </p> -->
+</div>

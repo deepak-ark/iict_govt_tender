@@ -1,0 +1,40 @@
+<div class="tc-modal" (click)="close()" role="dialog" aria-modal="true" aria-labelledby="tcTitle">
+  <div class="tc-panel" (click)="$event.stopPropagation()">
+    <header class="tc-head">
+      <div>
+        <h2 id="tcTitle">{{ mode === 'pdf' ? 'Choose your CV template' : 'Choose your portfolio theme' }}</h2>
+        <p>
+          {{ mode === 'pdf'
+            ? templates.length + ' ATS-approved 1-page formats with bold headings and clear breakdowns. Pick the design for your resume.'
+            : 'The template sets the colour theme of your portfolio website.' }}
+        </p>
+      </div>
+      <button type="button" class="tc-close" (click)="close()" [disabled]="busy" aria-label="Close">&times;</button>
+    </header>
+
+    <div class="tc-body">
+      <label class="tc-option" *ngFor="let t of templates" [class.selected]="selected === t.code" (click)="pick(t.code)">
+        <div class="tc-thumb">
+          <iframe [src]="sampleUrl(t.code)" title="{{ t.name }} sample" tabindex="-1" scrolling="no"></iframe>
+          <span class="tc-tick" *ngIf="selected === t.code">&#10003;</span>
+        </div>
+        <div class="tc-info">
+          <span class="tc-radio"></span>
+          <div>
+            <strong>{{ t.name }}</strong>
+            <p>{{ t.description }}</p>
+          </div>
+        </div>
+      </label>
+    </div>
+
+    <p class="tc-error" *ngIf="error">{{ error }}</p>
+
+    <footer class="tc-foot">
+      <button type="button" class="btn" (click)="close()" [disabled]="busy">Cancel</button>
+      <button type="button" class="btn btn-primary primary" (click)="confirm.emit()" [disabled]="busy || !selected">
+        {{ busy ? 'Generating…' : (mode === 'pdf' ? 'Generate ATS Resume' : 'Generate Website') }}
+      </button>
+    </footer>
+  </div>
+</div>

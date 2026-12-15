@@ -1,0 +1,1717 @@
+/* Global styles. assets/css/styles.css and bootstrap-overrides.css (copied
+   verbatim from the iict-student.zip prototype) are linked in index.html and
+   own the base look. Everything below is new UI the prototype didn't have
+   (resume diff review, extraction log, checklist, etc.) — built with the
+   same tokens (--blue / --ink / --muted / --border / --bg) and the panel's
+   11px-radius, Arial look, so it doesn't read as a bolted-on skin. */
+
+.error-text {
+  color: #c0392b;
+  font-size: 0.85rem;
+  margin: 0.5rem 0;
+}
+
+/* Highlighted variant of .error-text, used on the wizard's Projects and
+   Experience pages: a red callout box with a "!" badge. */
+.error-text.error-highlight {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-left: 4px solid #dc2626;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.08);
+  animation: error-highlight-in 0.25s ease-out;
+
+  .error-icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.3rem;
+    height: 1.3rem;
+    border-radius: 50%;
+    background: #dc2626;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+}
+
+@keyframes error-highlight-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.success-text {
+  color: #1c8a5b;
+  font-size: 0.9rem;
+  margin: 0.5rem 0;
+}
+
+.empty-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding: 0.75rem 0;
+}
+
+.locked-banner {
+  background: #fff2c5;
+  color: #7a4d0a;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  border-radius: 2px;
+  padding: 6px;
+  margin: 0 0 0.9rem;
+}
+
+.hint-link {
+  font-size: 0.8rem;
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.char-count {
+  font-size: 0.78rem;
+  color: var(--muted);
+  display: block;
+  margin-top: 0.25rem;
+
+  &.over {
+    color: #c0392b;
+    font-weight: 600;
+  }
+}
+
+.chip-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+/* Repeatable-section entries (education, projects, skills, …) */
+.entry-list {
+  margin: 0.75rem 0;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.entry-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  background: #fff;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.pill-note {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--blue);
+  background: #eaf1ff;
+  border-radius: 3px;
+  padding: 0.1rem 0.5rem;
+  margin-left: 0.4rem;
+
+  &.warn {
+    color: #9c6300;
+    background: #fbf0da;
+  }
+}
+
+.add-form {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--border);
+}
+
+.form-hint {
+  font-size: 0.78rem;
+  color: var(--muted);
+  display: block;
+  margin-top: 0.25rem;
+}
+
+app-personal-info,
+app-contact-links,
+app-career-summary,
+app-education,
+app-experience,
+app-projects,
+app-certifications,
+app-software-skills,
+app-soft-skills,
+app-awards,
+app-declaration {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px 0;
+}
+
+app-personal-info .personal-info-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.workspace .student-form-left {
+  align-self: start;
+  margin-top: 12px;
+  overflow: visible;
+}
+
+.workspace .student-form-left .step {
+  padding: 6px 8px;
+}
+
+@media (max-width: 991.98px) {
+  .workspace .student-form-left {
+    margin-top: 0;
+    margin-bottom: 14px;
+  }
+}
+
+app-personal-info app-wizard-banner .upload-banner,
+app-contact-links app-wizard-banner .upload-banner,
+app-education app-wizard-banner .upload-banner,
+app-experience app-wizard-banner .upload-banner,
+app-projects app-wizard-banner .upload-banner,
+app-certifications app-wizard-banner .upload-banner,
+app-software-skills app-wizard-banner .upload-banner,
+app-soft-skills app-wizard-banner .upload-banner,
+app-awards app-wizard-banner .upload-banner,
+app-declaration app-wizard-banner .upload-banner {
+  margin: 0 !important;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--blue);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.upload-proof-btn {
+  display: inline-block;
+}
+
+.proof-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: none;
+  white-space: nowrap;
+}
+
+.proof-missing {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.declaration-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.mandatory-pill {
+  margin-left: 0;
+  color: var(--muted);
+  background: #eceff3;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.declaration-signature {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--border);
+
+  input[readonly] {
+    background: #f8f9fb;
+    color: var(--ink);
+  }
+}
+
+/* Resume upload / AI diff review */
+.processing-state {
+  padding: 1.5rem 0;
+  color: var(--muted);
+}
+
+.progress-state {
+  padding: 1.5rem 0;
+}
+
+.progress-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 0.5rem;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  background: #e9edf5;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--blue);
+  border-radius: 20px;
+  transition: width 0.4s ease;
+
+  &.indeterminate {
+    background: linear-gradient(90deg, var(--blue), #6ea0ff, var(--blue));
+    background-size: 200% 100%;
+    animation: progress-shimmer 1.4s linear infinite;
+  }
+}
+
+@keyframes progress-shimmer {
+  0% {
+    background-position: 0% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.success-state {
+  padding: 2rem 0;
+  text-align: center;
+}
+
+.success-message {
+  color: #187a55;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0 0 0.35rem;
+}
+
+.small-success {
+  font-size: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.extraction-review {
+  margin-top: 1rem;
+}
+
+.diff-section {
+  margin-bottom: 1.25rem;
+
+  h3 {
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+  }
+}
+
+.diff-row {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.diff-suggested {
+  color: var(--blue);
+  font-weight: 600;
+}
+
+/* Opportunities match score */
+.match-pill {
+  background: #e3f5ec !important;
+  color: #187a55 !important;
+}
+
+.match-breakdown {
+  margin: 0.35rem 0 0.75rem;
+}
+
+/* Extraction log / generic data tables */
+.overflow {
+  overflow-x: auto;
+}
+
+.log-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+
+  th,
+  td {
+    text-align: left;
+    padding: 0.5rem 0.7rem;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 500;
+    color: #000;
+    padding: 6px 10px;
+  }
+
+  th {
+    background: #4699d0;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 10px;
+  }
+
+  tr.row-failed td {
+    background: #fbe9e4;
+  }
+
+  .error-cell {
+    white-space: normal;
+    color: #a3402c;
+    max-width: 320px;
+  }
+}
+
+.log-table tr:nth-child(odd) {
+  background: rgba(120, 121, 122, 0.1215686275);
+}
+
+.log-table tr:nth-child(even) {
+  background: #fff;
+}
+
+.table-grid-btn {
+  padding: 2px 10px;
+  border-radius: 2px;
+  font-size: 14px;
+  background: #5c26bc;
+  color: #fff !important;
+  border-radius: 3px;
+
+  &:hover {
+    background: #5c26bc;
+  }
+}
+
+.menu-access-page .success-text {
+  margin: 0 0 0.35rem;
+  font-weight: 500;
+  color: #2b5906;
+  font-size: 0.85rem;
+  background: rgba(108, 177, 52, 0.4705882353);
+  display: inline-block;
+  border: 1px solid #5dc11b;
+  padding: 4px;
+  font-size: 14px;
+  border-radius: 3px;
+
+}
+
+/* Submission checklist */
+.checklist {
+  list-style: none;
+  margin: 0.75rem 0;
+  padding: 0;
+
+  li {
+    padding: 0.35rem 0;
+    font-size: 0.9rem;
+
+    &.done {
+      color: #187a55;
+    }
+
+    &.pending {
+      color: var(--muted);
+    }
+  }
+}
+
+/* Faculty review — approval list on the left */
+.approval-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+
+  li button {
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    padding: 0.6rem 0.2rem;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+  }
+
+  li.selected button strong {
+    color: var(--blue);
+  }
+}
+
+.login-card .form-label,
+.entry-row .muted,
+.small {
+  font-size: 0.8rem;
+}
+
+/* Generate Resume page */
+.template-picker {
+  margin: 1rem 0 1.25rem;
+}
+
+.template-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+
+.template-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0.65rem 0.8rem;
+  cursor: pointer;
+  background: #fff;
+
+  input[type='radio'] {
+    align-self: flex-start;
+    margin-bottom: 0.3rem;
+  }
+
+  &.selected {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 1px var(--blue);
+  }
+}
+
+.template-thumb {
+  width: 100%;
+  height: 170px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  margin-bottom: 0.4rem;
+  display: flex;
+  justify-content: center;
+}
+
+.template-thumb-frame {
+  width: 800px;
+  height: 1035px;
+  border: none;
+  transform: scale(0.27);
+  transform-origin: top center;
+  pointer-events: none;
+}
+
+.template-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.template-desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.generate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+  margin: 25px 8px;
+  align-items: start;
+}
+
+.btn-common {
+  background: #6d28d9;
+  color: #fff;
+  border-radius: 4px;
+  padding: 5px 9px;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.generate-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px;
+  background: #fff;
+  height: 100%;
+
+  h2 {
+    margin: 0 0 0.3rem;
+    font-size: 1rem;
+  }
+}
+
+.pdf-preview-block {
+  margin-top: 0.9rem;
+}
+
+.pdf-frame {
+  width: 100%;
+  height: 420px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 0.6rem;
+}
+
+.resume-preview-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  z-index: 1000;
+}
+
+.resume-preview-modal-panel {
+  background: #fff;
+  border-radius: 12px;
+  width: min(920px, 100%);
+  height: min(85vh, 780px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.35);
+
+  .section-heading {
+    padding: 1rem 1.25rem;
+    margin: 0;
+    border-bottom: 1px solid var(--border);
+    flex: none;
+  }
+
+  .pdf-frame {
+    flex: 1;
+    width: 100%;
+    height: auto;
+    border: none;
+    border-radius: 0;
+    margin: 0;
+  }
+}
+
+.website-result {
+  margin-top: 0.9rem;
+  padding: 0.75rem 0.9rem;
+  background: #eef5ff;
+  border: 1px solid #d3e4fb;
+  border-radius: 9px;
+}
+
+.success-text {
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+  color: #0f5132;
+  font-size: 0.85rem;
+}
+
+.website-link {
+  display: inline-block;
+  word-break: break-all;
+  color: var(--blue);
+  font-size: 0.85rem;
+}
+
+.website-actions {
+  margin-top: 0.5rem;
+}
+
+.generated-history {
+  margin-top: 1.5rem;
+
+  h2 {
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+  }
+}
+
+.gate-notice {
+  margin: 1rem 0;
+}
+
+/* Opportunities / Application History */
+.job-dashboard-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.stat-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.5rem 0.9rem;
+  min-width: 90px;
+
+  strong {
+    font-size: 1.15rem;
+    color: var(--ink);
+  }
+
+  span {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+}
+
+a.stat-link {
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--blue);
+  }
+
+  span {
+    color: var(--blue);
+    text-transform: none;
+    letter-spacing: normal;
+  }
+}
+
+.job-company {
+  margin: 0 0 0.4rem;
+  font-size: 0.85rem;
+}
+
+.skills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.5rem 0;
+}
+
+.skill-chip {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 20px;
+  background: #eef2ff;
+  color: #3730a3;
+
+  &.pref {
+    background: #f3f4f6;
+    color: #4b5563;
+  }
+}
+
+.application-row {
+  align-items: flex-start;
+}
+
+.application-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+}
+
+.status-pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: capitalize;
+  letter-spacing: 0.03em;
+  border-radius: 3px;
+  padding: 1px 7px;
+
+  &.applied {
+    background: #e3f5ec;
+    color: #187a55;
+  }
+
+  &.viewed {
+    background: #f3f4f6;
+    color: #4b5563;
+  }
+
+  &.shortlisted,
+  &.interview {
+    background: #fbf0da;
+    color: #9c6300;
+  }
+
+  &.selected {
+    background: #e3f5ec;
+    color: #187a55;
+  }
+
+  &.rejected,
+  &.withdrawn {
+    background: #fdecea;
+    color: #c0392b;
+  }
+
+  &.submitted,
+  &.under_review {
+    background: #fbf0da;
+    color: #9c6300;
+  }
+
+  &.approved {
+    background: #e3f5ec;
+    color: #187a55;
+  }
+
+  &.changes_requested,
+  &.resubmit,
+  &.resubmission_required {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  &.draft {
+    background: #f3f4f6;
+    color: #6b7280;
+  }
+
+  &.completed {
+    background: #e3f5ec;
+    color: #187a55;
+  }
+
+  &.pending {
+    background: #fbf0da;
+    color: #9c6300;
+  }
+}
+
+.menu-access-table {
+
+  th,
+  td {
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  th:first-child,
+  td:first-child {
+    text-align: left;
+  }
+}
+
+.menu-check-cell input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  cursor: pointer;
+}
+
+.resume-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.resume-kind {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+
+  .muted.small {
+    width: 42px;
+    flex: none;
+  }
+}
+
+/* "Required for your course" tag next to a programme-mandated profile link */
+.req-badge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #fdebd5;
+  color: #a35a0c;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+/* Sub-heading that separates the sections of a merged wizard step */
+.form-section-title {
+  margin: 1.75rem 0 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #e5ebf3;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+
+  small {
+    font-size: 0.78rem;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    color: #6b7a90;
+  }
+}
+
+/* Roles from the programme's Career Opportunities; click order = student's priority */
+.target-roles {
+  margin-bottom: 1rem;
+}
+
+.role-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.role-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+
+  &:hover:not(:disabled) {
+    border-color: #6366f1;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  &.picked {
+    background: #4338ca;
+    color: #fff;
+    opacity: 1;
+  }
+}
+
+.role-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: #fff;
+  color: #4338ca;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* Portfolio Website field: input + Generate button on one row */
+.portfolio-row {
+  gap: 10px;
+  align-items: stretch;
+
+  .form-control {
+    flex: 1;
+  }
+}
+
+.btn-generate {
+  flex-shrink: 0;
+  padding: 0 1.4rem;
+  border: 0;
+  border-radius: 8px;
+  background: #5b21b6;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: #4c1d95;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+/* Education step: one bordered card per qualification */
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.edu-list {
+  border: 0;
+  padding: 0;
+  margin: 1rem 0 0;
+  min-width: 0;
+}
+
+.edu-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1rem 1.1rem 1.1rem;
+  margin-bottom: 1rem;
+  background: #fff;
+}
+
+.edu-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.edu-card-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #5b21b6;
+}
+
+.edu-remove {
+  border: 0;
+  border-radius: 6px;
+  padding: 0.2rem 0.7rem;
+  background: #fde8ee;
+  color: #be123c;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: #fbd0dc;
+  }
+}
+
+.edu-field {
+  display: block;
+  margin-bottom: 0.9rem;
+}
+
+.edu-label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+/* Software & Knowledge Level: suggestion chips + one row per skill */
+.skill-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.skill-suggestions-label {
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+
+.suggest-chip {
+  border: 1px solid #ddd6fe;
+  border-radius: 999px;
+  padding: 0.2rem 0.75rem;
+  background: #f3efff;
+  color: #5b21b6;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: #e7defd;
+  }
+}
+
+.skill-list {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.skill-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+
+  .skill-name {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .skill-level {
+    flex: 0 0 150px;
+  }
+}
+
+@media (max-width: 575px) {
+  .skill-row {
+    flex-wrap: wrap;
+
+    .skill-level {
+      flex: 1;
+    }
+  }
+}
+
+/* Outline variant of the suggestion chip (Professional & Soft Skills) */
+.suggest-chip.outline {
+  border-color: #d1d5db;
+  background: #fff;
+  color: #4b5563;
+  font-weight: 500;
+
+  &:hover {
+    border-color: #9ca3af;
+    background: #f9fafb;
+  }
+}
+
+/* Removable tags (admin: suggested soft skills on the programme form) */
+.tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0.6rem;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.4rem 0.2rem 0.75rem;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.tag-chip-x {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.3rem;
+  opacity: 0.7;
+
+  &:hover {
+    opacity: 1;
+  }
+}
+
+/* Certification card: the proof file line */
+.proof-line {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.4rem;
+  font-size: 0.85rem;
+
+  .proof-name {
+    color: #187a55;
+    font-weight: 600;
+    word-break: break-all;
+  }
+}
+
+/* "Before you generate" checklist popup (last wizard step) */
+.checklist-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(17, 24, 39, 0.55);
+}
+
+.checklist-modal-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 100%);
+  max-height: min(88vh, 760px);
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.checklist-modal-head {
+  padding: 1.4rem 1.6rem 1rem;
+  border-bottom: 1px solid #e5e7eb;
+
+  h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.25rem;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #6b7280;
+  }
+}
+
+.checklist-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.check-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+
+  .check-icon {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 50%;
+    background: #0f9d8a;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .check-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .check-detail {
+    font-size: 0.85rem;
+    color: #6b7280;
+  }
+
+  &.warn {
+    background: #fdf1e6;
+    border-color: #f5dcc2;
+
+    .check-icon {
+      background: #b9651b;
+    }
+
+    .check-detail {
+      color: #8a5a2b;
+    }
+  }
+
+  &.missing {
+    background: #fdecec;
+    border-color: #f5c7c7;
+
+    .check-icon {
+      background: #c0392b;
+    }
+
+    .check-detail {
+      color: #9b2c2c;
+    }
+  }
+}
+
+.checklist-modal-status {
+  padding: 0.6rem 1.6rem 0;
+}
+
+.checklist-status-row {
+  display: grid;
+  grid-template-columns: minmax(420px, 420px) 58px;
+  align-items: center;
+  gap: 1rem;
+  justify-content: start;
+  min-height: 38px;
+
+  p {
+    margin: 0;
+  }
+
+  .btn-common {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: start;
+    width: 58px;
+    min-height: 20px;
+    padding: 1px 10px;
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .checklist-status-row {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 0.4rem;
+
+    .btn-common {
+      justify-self: start;
+    }
+  }
+}
+
+.checklist-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 1rem 1.6rem 1.2rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.checklist-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  .form-select {
+    width: auto;
+    min-width: 150px;
+  }
+
+  .gen-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+  }
+}
+
+/* Generated ATS resume preview popup */
+.cv-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(17, 24, 39, 0.6);
+}
+
+.cv-modal-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(900px, 100%);
+  height: min(92vh, 960px);
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.5);
+
+}
+
+.cv-modal-head {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.4rem 0.8rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  p {
+    margin: 0.15rem 0 0;
+    font-size: 0.8rem;
+    color: #6b7280;
+  }
+}
+
+.cv-modal-close {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #5c26bc;
+  color: #fff;
+  font-size: 27px;
+  line-height: 1;
+  cursor: pointer;
+  position: absolute;
+  right: -13px;
+  top: -12px;
+  font-weight: 400;
+
+  &:hover {
+    background: #5c26bc;
+  }
+}
+
+.cv-modal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0.6rem 1.4rem;
+  border-top: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+  background: #fafafa;
+
+  .cv-modal-hint {
+    font-size: 0.8rem;
+    color: #6b7280;
+  }
+}
+
+.cv-modal-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0.9rem 1.4rem 1.2rem;
+  background: #f1f3f8;
+  display: flex;
+  flex-direction: column;
+}
+
+.cv-modal-frame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 1px solid #d9dde7;
+  border-radius: 8px;
+  background: #fff;
+}
+
+/* Generic popup (Add Program, Add / Edit Batch, batch students…) */
+.app-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(17, 24, 39, 0.55);
+}
+
+.app-modal-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(700px, 100%);
+  max-height: min(90vh, 820px);
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.45);
+  // overflow: hidden;
+
+  &.wide {
+    width: min(900px, 100%);
+  }
+}
+
+.app-modal-head {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1rem;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: center;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: #5e6c84;
+  }
+}
+
+.app-modal-close {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #5c26bc;
+  color: #fff;
+  font-size: 27px;
+  line-height: 1;
+  cursor: pointer;
+  position: absolute;
+  right: -13px;
+  top: -12px;
+  font-weight: 400;
+
+  &:hover {
+    background: #5c26bc;
+  }
+}
+
+.app-modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+
+.app-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid #e5e7eb;
+  background: #fafbfc;
+}
+
+.modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+
+  .span-2 {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 575px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Grid cell helpers shared by the Programs / Batches grids */
+.count-link {
+  // border: 0;
+  // background: transparent;
+  // padding: 0 !important;
+  // height: auto !important;
+  // color: #1e5fa8;
+  // font-weight: 600;
+  // text-decoration: underline;
+  // cursor: pointer;
+  border: 0;
+  background: transparent;
+  padding: 0 !important;
+  height: auto !important;
+  /* color: #1e5fa8; */
+  /* font-weight: 600; */
+  /* text-decoration: underline; */
+  cursor: pointer;
+
+}
+
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+
+/* "AI is extracting your data" popup shown while a resume is uploaded and read */
+div:where(.swal2-container) h2:where(.swal2-title) {
+  font-size: 16px;
+  line-height: 1.3;
+  padding: 0 16px;
+}
+
+.swal2-popup .swal2-title {
+  font-size: 22px !important;
+  line-height: 1.25 !important;
+  font-weight: 700;
+}
+
+.swal2-popup.autofill-popup {
+  padding: 28px 32px 24px;
+  border-radius: 12px;
+  font-family: inherit;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+  outline: none;
+}
+
+.swal2-popup.autofill-popup .autofill-title {
+  padding: 0;
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #172b4d;
+}
+
+.swal2-popup.autofill-popup .autofill-html {
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  color: #44546f;
+}
+
+.autofill-status {
+  margin: 0 0 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #44546f;
+}
+
+.autofill-bar {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: #e9e5f7;
+  overflow: hidden;
+}
+
+.autofill-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #6d28d9, #2460ef);
+  transition: width 0.25s ease;
+}
+
+.autofill-bar.busy .autofill-fill {
+  width: 40% !important;
+  animation: autofill-slide 1.3s ease-in-out infinite;
+}
+
+@keyframes autofill-slide {
+  0% {
+    margin-left: -40%;
+  }
+
+  100% {
+    margin-left: 100%;
+  }
+}
+
+.autofill-steps {
+  display: flex;
+  justify-content: space-between;
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+}
+
+.autofill-steps li {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #97a0af;
+}
+
+.autofill-steps li i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #dfe1e6;
+  background: #fff;
+}
+
+.autofill-steps li.done {
+  color: #1e7a3c;
+}
+
+.autofill-steps li.done i {
+  background: #1e7a3c;
+  border-color: #1e7a3c;
+}
+
+.autofill-steps li.now {
+  color: #6d28d9;
+}
+
+.autofill-steps li.now i {
+  border-color: #6d28d9;
+  box-shadow: 0 0 0 4px rgba(109, 40, 217, 0.18);
+}
+
+.autofill-note {
+  margin: 18px 0 0;
+  font-size: 12.5px;
+  color: #6b778c;
+}
+
+
+/* ICT360 header logo (350x95 PNG): keep its proportions when a breakpoint sets only the width. */
+.portal-brand img.ict-logo {
+  object-fit: contain;
+  object-position: left center;
+}

@@ -1,0 +1,650 @@
+<div class="jf-page">
+
+  <!-- ============================================================ HEADER -->
+  <header class="jf-header">
+    <div class="jf-header-title">
+      <span class="jf-logo" aria-hidden="true"><i class="ico ico-sparkle"></i></span>
+      <div>
+        <h1>AI Tender</h1>
+      </div>
+    </div>
+    <nav class="jf-tabs" role="tablist" aria-label="Job finder sections">
+      <button type="button" role="tab" [attr.aria-selected]="tab === 'find'" [class.on]="tab === 'find'"
+        (click)="tab = 'find'">
+        <i class="ico ico-search"></i> Find jobs
+      </button>
+      <button type="button" role="tab" [attr.aria-selected]="tab === 'submissions'" [class.on]="tab === 'submissions'"
+        (click)="tab = 'submissions'; loadSubmissions()">
+        <i class="ico ico-briefcase"></i> Submissions <span class="jf-count">{{ submissions.length }}</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="jf-toast" [class.warn]="noticeKind() === 'warn'" *ngIf="notice()" role="status">
+    <i class="ico" [class.ico-check]="noticeKind() === 'ok'" [class.ico-info]="noticeKind() === 'warn'"></i><span>{{
+      notice() }}</span>
+    <button type="button" (click)="notice.set(null)" aria-label="Dismiss"><i class="ico ico-x"></i></button>
+  </div>
+
+  <!-- ============================================================ FIND JOBS -->
+  <ng-container *ngIf="tab === 'find'">
+    <div class="jf-state" *ngIf="loading"><span class="jf-spinner"></span><span>Loading tenders…</span></div>
+
+    <div class="jf-empty" *ngIf="!loading && !programs.length">
+      <span class="jf-empty-icon"><i class="ico ico-briefcase"></i></span>
+      <strong>No programme has job targets yet</strong>
+      <p>Add job targets under Career Opportunities when creating or editing a programme, then the Job Finder can search
+        for them.</p>
+    </div>
+
+    <ng-container *ngIf="programs.length">
+
+      <!-- control panel -->
+      <section class="jf-panel">
+        <div class="jf-controls no-programme">
+          <!-- Programme dropdown hidden for now: the first programme is selected automatically.
+          <label class="jf-field">
+            <span>Programme</span>
+            <select [ngModel]="programId" (ngModelChange)="selectProgram($event)" name="program">
+              <option *ngFor="let p of programs" [ngValue]="p.id">{{ p.name }}</option>
+            </select>
+          </label>
+          -->
+          <label class="jf-field grow">
+            <!-- <span>Search openings</span> -->
+            <span>Search tenders</span>
+            <div class="jf-search">
+              <i class="ico ico-search"></i>
+              <input type="search" [(ngModel)]="search" name="search"
+                placeholder="Search education tenders, e.g. smart classroom, ICT lab, robotics lab"
+                (keyup.enter)="searchTenders()" (search)="!search && clearTenders()" />
+            </div>
+          </label>
+          <button type="button" class="jf-btn lg" (click)="searchTenders()" [disabled]="searchingTenders()">
+            <i class="ico ico-search"></i> {{ searchingTenders() ? 'Searching…' : 'Search tenders' }}
+          </button>
+          <!-- <button type="button" class="jf-btn primary lg" (click)="fetchNow()" [disabled]="fetching()">
+            <i class="ico" [class.ico-sparkle]="!fetching()" [class.ico-refresh]="fetching()"
+              [class.spin]="fetching()"></i>
+            {{ fetching() ? 'Fetching ternders…' : 'Fetch latest tenders' }}
+          </button> -->
+        </div>
+
+        <dl class="jf-status" *ngIf="program">
+          <div>
+            <dt><i class="ico ico-clock"></i> Last updated</dt>
+            <dd>{{ program.last_run_at ? (program.last_run_at | date: 'd MMM, h:mm a') + ' IST' : 'Not fetched yet'
+              }}<small *ngIf="program.last_run_at"> · {{ program.last_run_new }} new</small></dd>
+          </div>
+          <!-- <div>
+            <dt><i class="ico ico-globe"></i> Source</dt>
+            <dd>{{ liveMode ? 'Live job APIs + AI backup' : 'AI opportunity profiles' }}</dd>
+          </div>
+          <div>
+            <dt><i class="ico ico-refresh"></i> Next refresh</dt>
+            <dd>Every midnight IST</dd>
+          </div> -->
+        </dl>
+        <!-- 
+        <div class="jf-targets" role="group" aria-label="Job targets">
+          <span class="jf-targets-label">Job targets</span>
+          <button type="button" class="jf-chip" [class.on]="!target" (click)="selectTarget(null)">All <i>{{ totalOpen
+              }}</i></button>
+          <button type="button" class="jf-chip" *ngFor="let t of program?.targets" [class.on]="target === t.name"
+            (click)="selectTarget(t.name)">
+            {{ t.name }} <i>{{ t.open_jobs }}</i>
+          </button>
+        </div> -->
+      </section>
+
+      <!-- nothing searched yet -->
+      <div class="jf-empty" *ngIf="!tenderQuery && !tenderError()">
+        <span class="jf-empty-icon"><i class="ico ico-briefcase"></i></span>
+        <strong>No tender available</strong>
+        <p>Type a keyword in “Search openings” (e.g. smart classroom, ICT lab, robotics lab) and press Enter to find
+          education tenders.</p>
+      </div>
+
+      <!-- education tenders found on the internet for the search keyword -->
+      <section class="jf-tenders" *ngIf="tenderQuery || tenderError()">
+        <div class="jf-results-head jf-tenders-head">
+          <h2>
+            <ng-container *ngIf="!searchingTenders()">{{ tenders.length }} education {{ tenders.length === 1 ? 'tender'
+              : 'tenders' }}</ng-container>
+            <ng-container *ngIf="searchingTenders()">Education tenders</ng-container>
+            <small *ngIf="tenderQuery"> · “{{ tenderQuery }}”</small>
+          </h2>
+          <button type="button" class="jf-text-btn" (click)="clearTenders()">Clear</button>
+        </div>
+
+        <p class="jf-hint warn" *ngIf="tenderError()"><i class="ico ico-info"></i> {{ tenderError() }}</p>
+
+        <div class="jf-state loading" *ngIf="searchingTenders()">
+          <span class="jf-spinner"></span>
+          <div>
+            <strong>AI is searching the internet for education tenders…</strong>
+            <p>It checks tender portals and government sites and reads the results. This usually takes 20–60 seconds.
+            </p>
+          </div>
+        </div>
+
+        <div class="jf-empty" *ngIf="!searchingTenders() && tenderQuery && !tenders.length && !tenderError()">
+          <span class="jf-empty-icon"><i class="ico ico-search"></i></span>
+          <strong>No education tenders found</strong>
+          <p>Try a broader keyword, e.g. “ICT lab”, “smart class”, “STEM lab” or “teacher training”.</p>
+        </div>
+
+        <ng-container *ngIf="!searchingTenders()">
+          <article class="jf-card jf-tender" *ngFor="let t of tenders">
+            <div class="jf-card-main">
+              <header class="jf-card-head">
+                <h3><a [href]="t.url" target="_blank" rel="noopener noreferrer">{{ t.title }}</a></h3>
+                <span class="jf-badge live" *ngIf="t.status === 'open'">Open</span>
+                <span class="jf-badge shared" *ngIf="t.status === 'closed'">Closed</span>
+                <span class="jf-badge live" *ngIf="t.tender_site">Tender portal</span>
+                <span class="jf-badge shared" *ngIf="t.kind === 'news'">News</span>
+                <span class="jf-badge ai" *ngIf="t.education_match">Education</span>
+                <div class="jf-card-actions">
+                  <a class="jf-btn sm" [href]="t.url" target="_blank" rel="noopener noreferrer">Open <i
+                      class="ico ico-external"></i></a>
+                </div>
+              </header>
+              <ul class="jf-meta-list">
+                <li *ngIf="t.organization"><i class="ico ico-briefcase"></i>{{ t.organization }}</li>
+                <li *ngIf="t.location"><i class="ico ico-pin"></i>{{ t.location }}</li>
+                <li *ngIf="t.closing_date" class="strong"><i class="ico ico-clock"></i>Closes {{ t.closing_date | date:
+                  'd MMM y' }}</li>
+                <li *ngIf="t.value" class="strong">{{ t.value }}</li>
+                <li *ngIf="t.reference_no">Ref: {{ t.reference_no }}</li>
+                <li *ngIf="t.published_at"><i class="ico ico-calendar"></i>Published {{ t.published_at | date: 'd MMM y'
+                  }}</li>
+                <li><i class="ico ico-globe"></i>{{ t.source }}</li>
+              </ul>
+              <p class="jf-desc" *ngIf="t.snippet">{{ t.snippet }}</p>
+            </div>
+          </article>
+          <p class="jf-tenders-note" *ngIf="tenders.length">Found and summarised by AI from public web search. Always
+            check the
+            closing date and eligibility on the official tender document.</p>
+        </ng-container>
+      </section>
+
+      <!-- OPENINGS LIST hidden for now (results head, loading/empty states and opening cards). Remove this comment wrapper to bring it back.
+          <div class="jf-results-head" *ngIf="!loadingOpenings && !fetching() && openings.length">
+        <h2>{{ openings.length }} {{ openings.length === 1 ? 'opening' : 'openings' }}<small> · {{ target || program?.name }}</small></h2>
+      </div>
+
+      <div class="jf-state loading" *ngIf="loadingOpenings || fetching()">
+        <span class="jf-spinner"></span>
+        <div>
+          <strong>{{ fetching() ? 'Searching openings for every job target…' : 'Loading openings…' }}</strong>
+          <p *ngIf="fetching()">This usually takes 10–30 seconds.</p>
+        </div>
+      </div>
+
+      <div class="jf-empty" *ngIf="!loadingOpenings && !fetching() && !openings.length">
+        <span class="jf-empty-icon"><i class="ico ico-search"></i></span>
+        <strong>No openings with a contact e-mail yet</strong>
+        <p>Only openings with a known employer contact e-mail are listed. Use “Fetch latest openings” to search for {{ target ? 'this job target' : 'this programme’s job targets' }}; employer contacts are looked up automatically afterwards and new openings appear here once an e-mail is found.</p>
+      </div>
+
+      [ openings ]
+      <article class="jf-card" *ngFor="let o of openings">
+        <div class="jf-card-main">
+          <header class="jf-card-head">
+            <h3>{{ o.job_title }}</h3>
+            <span class="jf-badge live" *ngIf="o.is_live">Live posting</span>
+            <span class="jf-badge ai" *ngIf="!o.is_live"><i class="ico ico-sparkle"></i> AI-suggested</span>
+            <span class="jf-badge shared" *ngIf="o.shared_count"><i class="ico ico-check"></i> {{ o.shared_count }} shared</span>
+            <div class="jf-card-actions">
+              <a class="jf-btn sm" *ngIf="o.contact_email" [href]="mailtoApply(o)"><i class="ico ico-mail"></i> Apply by e-mail</a>
+              <button type="button" class="jf-btn sm" (click)="openListing(o.application_url)">
+                {{ o.is_live ? 'Open listing' : 'Search on ' + (o.portal || 'portal') }} <i class="ico ico-external"></i>
+              </button>
+              <button type="button" class="jf-btn primary sm" (click)="openShare(o)"><i class="ico ico-user"></i> Select students &amp; share</button>
+            </div>
+          </header>
+
+          <ul class="jf-meta-list">
+            <li *ngIf="o.company_name"><i class="ico ico-briefcase"></i>{{ o.company_name }}</li>
+            <li *ngIf="o.location"><i class="ico ico-pin"></i>{{ o.location }}</li>
+            <li *ngIf="o.employment_type" class="cap">{{ typeLabel(o.employment_type) }}</li>
+            <li *ngIf="o.work_mode" class="cap">{{ o.work_mode }}</li>
+            <li *ngIf="o.experience_required">{{ o.experience_required }}</li>
+            <li *ngIf="salary(o)" class="strong">{{ salary(o) }}</li>
+            <li *ngIf="o.posted_at"><i class="ico ico-calendar"></i>Posted {{ postedLabel(o.posted_at) }}</li>
+          </ul>
+
+          <div class="jf-tags">
+            <span class="jf-target" *ngIf="o.job_target"><i class="ico ico-user"></i>{{ o.job_target }}</span>
+            <span class="jf-tag" *ngFor="let s of o.required_skills.slice(0, 6)">{{ s }}</span>
+          </div>
+
+          <p class="jf-desc" *ngIf="o.description">{{ expanded.has(o.id) ? o.description : previewDescription(o.description) }}</p>
+          <p class="jf-attrib" *ngIf="o.attribution">{{ o.attribution }}</p>
+          <button type="button" class="jf-text-btn" *ngIf="o.description && hasLongDescription(o.description)" (click)="toggle(o.id)">
+            {{ expanded.has(o.id) ? 'Show less' : 'Show more' }}
+          </button>
+
+          [ employer of a live posting (or one added by hand) ]
+          <section class="jf-employer" *ngIf="o.company_id || !o.employers.length">
+            <header>
+              <span class="jf-avatar">{{ initials(o.company_name) }}</span>
+              <div class="jf-employer-name">
+                <small>Employer</small>
+                <b>{{ o.company_name || 'Not named in the listing' }}</b>
+              </div>
+              <div class="jf-employer-actions">
+                <button type="button" class="jf-btn ghost sm" (click)="editEmployer(o)" *ngIf="editingEmployer !== o.id"><i class="ico ico-edit" aria-hidden="true"></i> Edit contact details</button>
+              </div>
+            </header>
+
+            <ul class="jf-contacts" *ngIf="hasContact(o)">
+              <li *ngIf="o.company_website || o.company_domain">
+                <a class="jf-contact" [href]="o.company_website || 'https://' + o.company_domain" target="_blank" rel="noopener"><i class="ico ico-globe"></i>{{ o.company_domain || o.company_website }}</a>
+              </li>
+              <li *ngIf="o.contact_name"><span class="jf-contact plain"><i class="ico ico-user"></i>{{ o.contact_name }}<small *ngIf="o.contact_title"> · {{ o.contact_title }}</small></span></li>
+              <li *ngFor="let i of o.contact_email_info">
+                <span class="jf-contact-group">
+                  <a class="jf-contact" [href]="'mailto:' + i.email"><i class="ico ico-mail"></i>{{ i.email }}</a>
+                  <button type="button" class="jf-icon-btn" (click)="copy(i.email)" [attr.aria-label]="'Copy ' + i.email" [title]="copied() === i.email ? 'Copied' : 'Copy'">
+                    <i class="ico" [class.ico-copy]="copied() !== i.email" [class.ico-check]="copied() === i.email"></i>
+                  </button>
+                  <em>{{ infoLabel(i) }}</em>
+                </span>
+              </li>
+              <li *ngIf="o.contact_phone">
+                <a class="jf-contact" [href]="'tel:' + o.contact_phone"><i class="ico ico-phone"></i>{{ o.contact_phone }}</a>
+                <em class="jf-src">{{ phoneSource(o) }}</em>
+              </li>
+            </ul>
+
+            <p class="jf-hint ok" *ngIf="o.enrichment_status === 'found' && o.enriched_at">
+              <i class="ico ico-check"></i> Found automatically on the company's website · checked {{ o.enriched_at | date: 'd MMM y, h:mm a' }} IST. Please confirm before relying on it.
+            </p>
+
+            <form class="jf-form" *ngIf="editingEmployer === o.id" (ngSubmit)="saveEmployer(o)">
+              <label *ngIf="!o.company_id"><span>Employer name *</span><input type="text" [(ngModel)]="employerDraft.company_name" name="en{{ o.id }}" maxlength="200" /></label>
+              <label><span>Website</span><input type="text" [(ngModel)]="employerDraft.website" name="ew{{ o.id }}" maxlength="300" placeholder="company.com" /></label>
+              <label><span>Contact person</span><input type="text" [(ngModel)]="employerDraft.contact_name" name="ec{{ o.id }}" maxlength="150" placeholder="HR / recruiter name" /></label>
+              <label><span>E-mail</span><input type="email" [(ngModel)]="employerDraft.contact_email" name="ee{{ o.id }}" maxlength="200" placeholder="hr@company.com" /></label>
+              <label><span>Phone</span><input type="text" [(ngModel)]="employerDraft.contact_phone" name="ep{{ o.id }}" maxlength="40" /></label>
+              <div class="jf-form-actions">
+                <span class="jf-form-error" *ngIf="employerError()">{{ employerError() }}</span>
+                <button type="button" class="jf-btn" (click)="editingEmployer = null">Cancel</button>
+                <button type="submit" class="jf-btn primary" [disabled]="savingEmployer()">{{ savingEmployer() ? 'Saving…' : 'Save details' }}</button>
+              </div>
+            </form>
+
+          </section>
+
+          [ employers that typically hire for an AI-suggested role ]
+          <section class="jf-employer multi" *ngIf="!o.company_id && o.employers.length">
+            <header>
+              <div class="jf-employer-name">
+                <small>Employers who typically hire for this role</small>
+                <b>{{ o.employers.length }} {{ o.employers.length === 1 ? 'employer' : 'employers' }}</b>
+              </div>
+            </header>
+            <div class="jf-emp" *ngFor="let e of visibleEmployers(o)">
+              <span class="jf-avatar sm">{{ initials(e.name) }}</span>
+              <div class="jf-emp-body">
+                <div class="jf-emp-top">
+                  <b>{{ e.name }}</b>
+                  <a class="jf-domain" *ngIf="e.domain" [href]="e.website || 'https://' + e.domain" target="_blank" rel="noopener">{{ e.domain }} <i class="ico ico-external"></i></a>
+                </div>
+                <ul class="jf-contacts compact" *ngIf="e.emails.length || e.phone || e.contact_name">
+                  <li *ngIf="e.contact_name"><span class="jf-contact plain"><i class="ico ico-user"></i>{{ e.contact_name }}<small *ngIf="e.contact_title"> · {{ e.contact_title }}</small></span></li>
+                  <li *ngFor="let m of e.emails">
+                    <span class="jf-contact-group">
+                      <a class="jf-contact" [href]="'mailto:' + m.email"><i class="ico ico-mail"></i>{{ m.email }}</a>
+                      <button type="button" class="jf-icon-btn" (click)="copy(m.email)" [attr.aria-label]="'Copy ' + m.email" [title]="copied() === m.email ? 'Copied' : 'Copy'">
+                        <i class="ico" [class.ico-copy]="copied() !== m.email" [class.ico-check]="copied() === m.email"></i>
+                      </button>
+                      <em *ngIf="m.kind === 'hr'">HR / careers</em><em *ngIf="m.kind === 'general'">General</em>
+                    </span>
+                  </li>
+                  <li *ngIf="e.phone"><a class="jf-contact" [href]="'tel:' + e.phone"><i class="ico ico-phone"></i>{{ e.phone }}</a></li>
+                </ul>
+
+                <form class="jf-form" *ngIf="editingCompany === e.company_id" (ngSubmit)="saveCompany(e)">
+                  <label><span>Website</span><input type="text" [(ngModel)]="companyDraft.website" name="cw{{ e.company_id }}" maxlength="300" /></label>
+                  <label><span>Contact person</span><input type="text" [(ngModel)]="companyDraft.contact_name" name="cc{{ e.company_id }}" maxlength="150" /></label>
+                  <label><span>E-mail</span><input type="email" [(ngModel)]="companyDraft.contact_email" name="ce{{ e.company_id }}" maxlength="200" /></label>
+                  <label><span>Phone</span><input type="text" [(ngModel)]="companyDraft.contact_phone" name="cp{{ e.company_id }}" maxlength="40" /></label>
+                  <div class="jf-form-actions">
+                    <span class="jf-form-error" *ngIf="companyError()">{{ companyError() }}</span>
+                    <button type="button" class="jf-btn" (click)="editingCompany = null">Cancel</button>
+                    <button type="submit" class="jf-btn primary">Save details</button>
+                  </div>
+                </form>
+
+              </div>
+              <div class="jf-emp-actions">
+                <button type="button" class="jf-btn ghost sm" (click)="editingCompany === e.company_id ? editingCompany = null : editCompany(e)"><i class="ico ico-edit" aria-hidden="true"></i> Edit contact details</button>
+                <button type="button" class="jf-btn soft sm" (click)="openShare(o, e)"><i class="ico ico-send" aria-hidden="true"></i> Share resumes</button>
+              </div>
+            </div>
+            <button type="button" class="jf-text-btn" *ngIf="o.employers.length > 3" (click)="toggleEmployers(o)">
+              {{ showAllEmployers.has(o.id) ? 'Show fewer employers' : 'Show all ' + o.employers.length + ' employers' }}
+            </button>
+          </section>
+        </div>
+      </article>
+      OPENINGS LIST END -->
+    </ng-container>
+  </ng-container>
+
+  <!-- ============================================================ SUBMISSIONS -->
+  <ng-container *ngIf="tab === 'submissions'">
+    <section class="jf-panel">
+      <div class="jf-controls">
+        <label class="jf-field">
+          <span>Programme</span>
+          <select [(ngModel)]="subProgram" (ngModelChange)="loadSubmissions()" name="subProgram">
+            <option [ngValue]="null">All programmes</option>
+            <option *ngFor="let p of programs" [ngValue]="p.id">{{ p.name }}</option>
+          </select>
+        </label>
+        <label class="jf-field">
+          <span>Status</span>
+          <select [(ngModel)]="subStatus" (ngModelChange)="loadSubmissions()" name="subStatus">
+            <option value="">Any status</option>
+            <option *ngFor="let s of statusOptions" [value]="s">{{ s | titlecase }}</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <div class="jf-state" *ngIf="loadingSubs"><span class="jf-spinner"></span><span>Loading submissions…</span></div>
+    <div class="jf-empty" *ngIf="!loadingSubs && !submissions.length">
+      <span class="jf-empty-icon"><i class="ico ico-briefcase"></i></span>
+      <strong>Nothing submitted yet</strong>
+      <p>Share students' resumes from the “Find jobs” tab and they will be tracked here.</p>
+    </div>
+
+    <article class="jf-sub" *ngFor="let sub of submissions" [class.open]="openSubs.has(sub.id)">
+      <header (click)="toggleSub(sub.id)" tabindex="0" (keyup.enter)="toggleSub(sub.id)">
+        <span class="jf-avatar"><ng-container *ngIf="sub.employer_name || sub.company_name; else noEmployer">{{
+            initials(sub.employer_name || sub.company_name) }}</ng-container><ng-template #noEmployer><i
+              class="ico ico-briefcase"></i></ng-template></span>
+        <div class="jf-sub-main">
+          <h3>{{ sub.job_title }}<small *ngIf="sub.employer_name || sub.company_name"> · {{ sub.employer_name ||
+              sub.company_name }}</small></h3>
+          <ul class="jf-meta-list">
+            <li>{{ sub.program_name }}</li>
+            <li><i class="ico ico-user"></i>{{ sub.job_target }}</li>
+            <li *ngIf="sub.employer_domain"><i class="ico ico-globe"></i>{{ sub.employer_domain }}</li>
+            <li *ngIf="sub.employer_contact_name"><i class="ico ico-user"></i>{{ sub.employer_contact_name }}</li>
+            <li *ngIf="sub.employer_phone"><i class="ico ico-phone"></i>{{ sub.employer_phone }}</li>
+            <li *ngIf="sub.employer_contact_email || sub.employer_email"><i class="ico ico-mail"></i>{{
+              sub.employer_contact_email || sub.employer_email }}</li>
+          </ul>
+          <ul class="jf-meta-list muted">
+            <li><span class="jf-chan {{ sub.channel }}">{{ sub.email_status === 'failed' ? 'E-mail to employer' :
+                channelLabel(sub.channel) }}</span><ng-container *ngIf="sub.employer_email"> · {{ sub.employer_email
+                }}</ng-container>
+              <span class="jf-delivery failed" *ngIf="sub.email_status === 'failed'"><i class="ico ico-info"></i> E-mail
+                not delivered</span>
+              <span class="jf-delivery sent" *ngIf="sub.channel === 'email' && sub.email_status === 'sent'"><i
+                  class="ico ico-check"></i> E-mail sent</span>
+            </li>
+            <li><i class="ico ico-calendar"></i>{{ sub.submitted_at | date: 'd MMM y, h:mm a' }} IST · {{
+              sub.submitted_by }}</li>
+          </ul>
+        </div>
+        <div class="jf-sub-side">
+          <strong>{{ sub.students.length }}</strong>
+          <span>student{{ sub.students.length === 1 ? '' : 's' }}</span>
+          <div class="jf-status-pills">
+            <ng-container *ngFor="let st of statusOptions">
+              <span class="jf-st {{ st }}" *ngIf="count(sub, st)">{{ count(sub, st) }} {{ st }}</span>
+            </ng-container>
+          </div>
+        </div>
+        <i class="ico ico-chevron" aria-hidden="true"></i>
+      </header>
+
+      <div class="jf-sub-body" *ngIf="openSubs.has(sub.id)">
+        <table class="jf-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Match</th>
+              <th>Status</th>
+              <th>Employer response / notes</th>
+              <th>Updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of sub.students">
+              <td><b>{{ r.name }}</b><small>{{ r.student_code }}</small></td>
+              <td><span class="jf-score">{{ r.match_score !== null ? pct(r.match_score) + '%' : '—' }}</span></td>
+              <td>
+                <select class="st {{ r.status }}" [ngModel]="r.status" (ngModelChange)="onStatus(sub, r, $event)"
+                  [name]="'st' + r.id" [disabled]="savingRow() === r.id">
+                  <option *ngFor="let s of statusOptions" [value]="s">{{ s | titlecase }}</option>
+                </select>
+              </td>
+              <td>
+                <input type="text" maxlength="2000" placeholder="e.g. Interview on 20 Oct, 11 AM"
+                  [(ngModel)]="responseDraft[r.id]" [name]="'rs' + r.id" (blur)="onResponseBlur(sub, r)"
+                  (keyup.enter)="onResponseBlur(sub, r)" />
+              </td>
+              <td class="nowrap">{{ r.responded_at ? (r.responded_at | date: 'd MMM y, h:mm a') + ' IST' : '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="jf-alert inline" *ngIf="sub.email_status === 'failed'">
+          <i class="ico ico-info"></i>
+          <div>
+            <b>The e-mail to the employer could not be sent.</b> The students are still recorded against this job and
+            can see it in their history.
+            <small *ngIf="sub.email_error">Reason: {{ sub.email_error }}</small>
+          </div>
+          <button type="button" class="jf-btn primary sm" (click)="resend(sub)" [disabled]="resending() === sub.id">{{
+            resending() === sub.id ? 'Sending…' : 'Send again' }}</button>
+        </div>
+        <div class="jf-sub-foot">
+          <button type="button" class="jf-btn" (click)="openListing(sub.application_url)">Open job listing <i
+              class="ico ico-external"></i></button>
+          <button type="button" class="jf-btn danger" (click)="removeSubmission(sub)">Remove record</button>
+        </div>
+      </div>
+    </article>
+  </ng-container>
+</div>
+
+<!-- ================================================================== SHARE DIALOG -->
+<div class="jf-modal" *ngIf="share" (click)="onOverlayClick($event)" role="dialog" aria-modal="true"
+  aria-labelledby="jfShareTitle">
+  <div class="jf-dialog">
+    <button type="button" class="app-modal-close jf-dialog-close" (click)="closeShare()"
+      aria-label="Close">&times;</button>
+    <header>
+      <div class="jf-dialog-title">
+        <small>Share students</small>
+        <h2 id="jfShareTitle">{{ share.job_title }}</h2>
+        <p>{{ share.company_name || shareEmployer?.name || 'Employer not named' }}{{ share.company_domain ||
+          shareEmployer?.domain ? ' · ' + (share.company_domain || shareEmployer?.domain) : '' }}{{ share.location ? ' ·
+          ' + share.location : '' }}</p>
+      </div>
+    </header>
+
+    <div class="jf-dialog-body">
+      <div class="jf-employer-card" *ngIf="!share.company_id && share.employers.length">
+        <label>
+          <span>Employer</span>
+          <select [(ngModel)]="shareEmployerId" (ngModelChange)="onShareEmployerChange()" name="shareEmployer">
+            <option [ngValue]="null">Not specific — I will enter an e-mail</option>
+            <option *ngFor="let e of share.employers" [ngValue]="e.company_id">{{ e.name }}{{ e.best_email ? ' — ' +
+              e.best_email : '' }}</option>
+          </select>
+        </label>
+      </div>
+      <ul class="jf-contacts dialog" *ngIf="shareEmployer && (shareEmployer.emails.length || shareEmployer.phone)">
+        <li *ngFor="let m of shareEmployer.emails"><a class="jf-contact" [href]="'mailto:' + m.email"><i
+              class="ico ico-mail"></i>{{ m.email }}</a></li>
+        <li *ngIf="shareEmployer.phone"><a class="jf-contact" [href]="'tel:' + shareEmployer.phone"><i
+              class="ico ico-phone"></i>{{ shareEmployer.phone }}</a></li>
+      </ul>
+      <ul class="jf-contacts dialog" *ngIf="share.contact_emails.length || share.contact_phone || share.contact_name">
+        <li *ngIf="share.contact_name"><span class="jf-contact plain"><i class="ico ico-user"></i>{{ share.contact_name
+            }}</span></li>
+        <li *ngFor="let e of share.contact_emails"><a class="jf-contact" [href]="'mailto:' + e"><i
+              class="ico ico-mail"></i>{{ e }}</a></li>
+        <li *ngIf="share.contact_phone"><a class="jf-contact" [href]="'tel:' + share.contact_phone"><i
+              class="ico ico-phone"></i>{{ share.contact_phone }}</a></li>
+      </ul>
+
+      <section class="jf-step">
+        <h4><em class="num">1</em><span>Job target</span></h4>
+        <select [(ngModel)]="shareTarget" (ngModelChange)="onTargetChange()" name="shareTarget" class="jf-wide">
+          <option *ngFor="let t of program?.targets" [value]="t.name">{{ t.name }}</option>
+        </select>
+        <p class="jf-help">The role from {{ program?.name }} these students are being put forward for.</p>
+      </section>
+
+      <section class="jf-step">
+        <h4><em class="num">2</em><span>Select students</span><b class="jf-step-count">{{ selected.size }} selected</b>
+        </h4>
+        <div class="jf-state small" *ngIf="loadingStudents"><span class="jf-spinner"></span><span>Matching
+            students…</span></div>
+        <p class="jf-help" *ngIf="!loadingStudents && !students.length">No approved students in this programme yet.</p>
+        <div class="jf-multi" *ngIf="students.length">
+          <button type="button" class="jf-multi-btn" [class.open]="dropdownOpen" (click)="dropdownOpen = !dropdownOpen"
+            aria-haspopup="listbox" [attr.aria-expanded]="dropdownOpen">
+            <span *ngIf="!selected.size" class="ph">Select students ({{ students.length }} in this programme)</span>
+            <span *ngIf="selected.size">{{ selected.size }} of {{ pickableCount }} selectable students selected</span>
+            <i class="ico ico-chevron" aria-hidden="true"></i>
+          </button>
+          <div class="jf-multi-panel" *ngIf="dropdownOpen" role="listbox" aria-multiselectable="true">
+            <div class="jf-search in-panel"><i class="ico ico-search"></i><input type="search"
+                placeholder="Search by name or student ID" [(ngModel)]="studentSearch" name="studentSearch" /></div>
+            <label class="jf-multi-all">
+              <input type="checkbox" [checked]="allPicked" (change)="toggleAll()" />
+              <b>Select all{{ studentSearch ? ' matching' : '' }}</b>
+              <span>{{ pickableCount }} selectable</span>
+            </label>
+            <div class="jf-multi-list">
+              <label class="jf-multi-opt" *ngFor="let s of filteredStudents" [class.off]="!canPick(s)" role="option"
+                [attr.aria-selected]="selected.has(s.id)">
+                <input type="checkbox" [checked]="selected.has(s.id)" [disabled]="!canPick(s)"
+                  (change)="toggleStudent(s)" />
+                <span class="who">
+                  <b>{{ s.name }}</b>
+                  <small>{{ s.student_code }}{{ s.batch_name ? ' · ' + s.batch_name : '' }}</small>
+                </span>
+                <span class="meta">
+                  <span class="jf-pill pri" *ngIf="s.role_priority">Priority {{ s.role_priority }}</span>
+                  <span class="jf-pill done" *ngIf="s.already_shared"
+                    title="A resume can be shared once per opening">Shared for this opening</span>
+                  <span class="jf-pill good" *ngIf="!s.already_shared && s.has_resume">PDF ready</span>
+                  <span class="jf-pill warn" *ngIf="!s.already_shared && !s.has_resume">No resume</span>
+                  <span class="jf-score" [class.hi]="s.match_score >= 0.6"
+                    [class.mid]="s.match_score >= 0.4 && s.match_score < 0.6">{{ pct(s.match_score) }}%</span>
+                </span>
+              </label>
+              <p class="jf-help pad" *ngIf="!filteredStudents.length">No student matches “{{ studentSearch }}”.</p>
+            </div>
+            <div class="jf-multi-foot">
+              <button type="button" class="jf-text-btn" (click)="selected.clear()"
+                [disabled]="!selected.size">Clear</button>
+              <button type="button" class="jf-btn primary sm" (click)="dropdownOpen = false">Done</button>
+            </div>
+          </div>
+        </div>
+        <div class="jf-picked" *ngIf="selectedStudents.length">
+          <span class="jf-chipx" *ngFor="let s of selectedStudents">
+            {{ s.name }} <em>{{ pct(s.match_score) }}%</em>
+            <button type="button" (click)="removeStudent(s.id)" [attr.aria-label]="'Remove ' + s.name"><i
+                class="ico ico-x"></i></button>
+          </span>
+        </div>
+        <p class="jf-help" *ngIf="students.length">A student's resume can be shared once for each opening. Students
+          already shared for this opening are greyed out; they can still be shared for other openings.</p>
+        <p class="jf-help" *ngIf="channel === 'email' && students.length">Students without a generated PDF resume can't
+          be e-mailed; choose “I applied on the job portal” to record them anyway.</p>
+      </section>
+
+      <section class="jf-step">
+        <h4><em class="num">3</em><span>How do you want to share?</span></h4>
+        <div class="jf-channels" role="radiogroup">
+          <label [class.on]="channel === 'email'"><input type="radio" name="chan" [checked]="channel === 'email'"
+              (change)="setChannel('email')" />
+            <i class="ico ico-mail"></i><b>E-mail resumes</b><span>Sends the selected PDF resumes as attachments to the
+              employer.</span></label>
+          <label [class.on]="channel === 'portal'"><input type="radio" name="chan" [checked]="channel === 'portal'"
+              (change)="setChannel('portal')" />
+            <i class="ico ico-globe"></i><b>Applied on job portal</b><span>LinkedIn, Naukri, etc. — record it here so it
+              is tracked.</span></label>
+          <label [class.on]="channel === 'manual'"><input type="radio" name="chan" [checked]="channel === 'manual'"
+              (change)="setChannel('manual')" />
+            <i class="ico ico-user"></i><b>Shared another way</b><span>Referral, WhatsApp or in person — record it
+              only.</span></label>
+        </div>
+
+        <div class="jf-fields" *ngIf="channel === 'email'">
+          <label>
+            <span>Employer / recruiter e-mail</span>
+            <input type="email" [(ngModel)]="employerEmail" name="employerEmail" placeholder="hr@company.com"
+              list="jfEmails" />
+            <datalist id="jfEmails">
+              <option *ngFor="let e of (shareEmployer ? shareEmployer.emails : share.contact_email_info)"
+                [value]="$any(e).email"></option>
+            </datalist>
+          </label>
+          <p class="jf-help err" *ngIf="employerEmail && !emailValid">Enter a valid e-mail address.</p>
+          <p class="jf-help" *ngIf="share.contact_email && employerEmail === share.contact_email">Filled in from the
+            employer details ({{ emailSourceLabel(share) }}).</p>
+          <p class="jf-help" *ngIf="!employerEmail && !share.contact_email">No recruiter e-mail is known for this
+            employer. Enter it once and it is remembered for their next opening.</p>
+          <div class="jf-draft-head">
+            <div>
+              <b><i class="ico ico-sparkle"></i> E-mail content</b>
+              <small *ngIf="drafting()">Writing the e-mail for “{{ shareTarget }}”…</small>
+              <small *ngIf="!drafting() && draftNote()">{{ draftNote() }}</small>
+            </div>
+            <button type="button" class="jf-btn soft sm" (click)="generateDraft()"
+              [disabled]="drafting() || !shareTarget">
+              <i class="ico" [class.ico-sparkle]="!drafting()" [class.ico-refresh]="drafting()"
+                [class.spin]="drafting()"></i>
+              {{ drafting() ? 'Writing…' : message ? 'Rewrite with AI' : 'Write with AI' }}
+            </button>
+          </div>
+          <label>
+            <span>Subject</span>
+            <input type="text" [(ngModel)]="subject" name="subject" maxlength="250" (input)="markDraftEdited()"
+              [disabled]="drafting()" />
+          </label>
+          <label>
+            <span>Message <em>the resumes are attached and the candidate list and your contact line are added
+                automatically</em></span>
+            <textarea rows="9" [(ngModel)]="message" name="message" maxlength="4000" (input)="markDraftEdited()"
+              [disabled]="drafting()" placeholder="The AI is drafting this…"></textarea>
+          </label>
+        </div>
+        <div class="jf-fields" *ngIf="channel !== 'email'">
+          <button type="button" class="jf-btn" (click)="openListing(share.application_url)">Open the job page <i
+              class="ico ico-external"></i></button>
+          <p class="jf-help">Apply there for the selected students, then press “Record submission”. Applications on
+            LinkedIn or Naukri must be made by
+            the candidate or from your own account on that site; the portal cannot submit them for you.</p>
+        </div>
+      </section>
+
+      <p class="jf-alert" *ngIf="shareError()"><i class="ico ico-info"></i>{{ shareError() }}</p>
+    </div>
+
+    <footer>
+      <span class="jf-footer-count"><b>{{ selected.size }}</b> student{{ selected.size === 1 ? '' : 's' }}
+        selected</span>
+      <div>
+        <button type="button" class="jf-btn" (click)="closeShare()">Cancel</button>
+        <button type="button" class="jf-btn primary" (click)="submit()" [disabled]="!canSubmit">
+          {{ submitting() ? 'Working…' : channel === 'email' ? 'Send resumes' : 'Record submission' }}
+        </button>
+      </div>
+    </footer>
+  </div>
+</div>

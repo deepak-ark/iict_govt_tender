@@ -1,0 +1,25 @@
+// Shared tokens for the Program master-data screens. Deliberately a
+// different palette from the student-facing zip prototype's --blue theme —
+// this matches the purple program-detail reference design (marketing-style
+// content Super Admin curates), imported into each component that needs it.
+:host {
+  --ap-900: #4c1d95;
+  --ap-700: #6d28d9;
+  --ap-600: #7c3aed;
+  --ap-100: #ede9fe;
+  --ap-50: #f5f3ff;
+  --ap-border: #e5e7eb;
+  --ap-ink: #1f2937;
+  --ap-muted: #6b7280;
+  --ap-danger: #b91c1c;
+  --ap-danger-bg: #fee2e2;
+  --card-bg: #e4f3ff;
+  --padding-common: 15px 0;
+  --page-title: 20px;
+  --page-title-color: #000;
+  --page-title-weight: 600;
+  --page-title-margin: 0 0 5px 0;
+  --page-sub-title: 14px;
+  --page-sub-title-color: #000;
+  --page-sub-title-weight: 300;
+}

@@ -1,0 +1,90 @@
+<div class="requests-page">
+  <div class="page-header">
+    <div>
+      <h1>Request Analytics</h1>
+      <!-- <p class="muted">Every student submission across all programs, batches, and faculty.</p> -->
+    </div>
+    <span class="header-actions">
+      <button type="button" class="btn-common" (click)="grid.exportExcel()" [disabled]="grid.exporting"
+        title="Download these rows as an Excel file"><i class="bi bi-file-earmark-excel"></i> {{ grid.exporting ?
+        'Exporting…' : 'Export to Excel' }}</button>
+    </span>
+  </div>
+
+  <!-- <div class="stat-grid" *ngIf="summary">
+    <div class="stat-card"><strong>{{ summary.total_requests }}</strong><span>Total Requests</span></div>
+    <div class="stat-card"><strong>{{ summary.pending_requests }}</strong><span>Pending</span></div>
+    <div class="stat-card"><strong>{{ summary.approved_requests }}</strong><span>Approved</span></div>
+    <div class="stat-card"><strong>{{ summary.rejected_requests }}</strong><span>Rejected</span></div>
+  </div> -->
+
+  <!-- <div class="breakdown-grid" *ngIf="summary">
+    <div class="breakdown-card">
+      <h3>By Program</h3>
+      <ul>
+        <li *ngFor="let g of summary.by_program"><span>{{ g.label }}</span><strong>{{ g.count }}</strong></li>
+      </ul>
+      <p class="empty-note" *ngIf="!summary.by_program.length">No data yet.</p>
+    </div>
+    <div class="breakdown-card">
+      <h3>By Batch</h3>
+      <ul>
+        <li *ngFor="let g of summary.by_batch"><span>{{ g.label }}</span><strong>{{ g.count }}</strong></li>
+      </ul>
+      <p class="empty-note" *ngIf="!summary.by_batch.length">No data yet.</p>
+    </div>
+    <div class="breakdown-card">
+      <h3>By Faculty</h3>
+      <ul>
+        <li *ngFor="let g of summary.by_faculty"><span>{{ g.label }}</span><strong>{{ g.count }}</strong></li>
+      </ul>
+      <p class="empty-note" *ngIf="!summary.by_faculty.length">No data yet.</p>
+    </div>
+  </div> -->
+
+  <!-- <div class="filter-bar">
+    <label class="field inline">
+      <span>Program</span>
+      <select [(ngModel)]="filters.program_id" (ngModelChange)="onProgramChange()" name="program">
+        <option [ngValue]="null">All</option>
+        <option *ngFor="let p of programs" [ngValue]="p.id">{{ p.name }}</option>
+      </select>
+    </label>
+    <label class="field inline">
+      <span>Batch</span>
+      <select [(ngModel)]="filters.batch_id" (ngModelChange)="onFilterChange()" name="batch">
+        <option [ngValue]="null">All</option>
+        <option *ngFor="let b of batchOptions" [ngValue]="b.id">{{ b.name }}</option>
+      </select>
+    </label>
+    <label class="field inline">
+      <span>Status</span>
+      <select [(ngModel)]="filters.status" (ngModelChange)="onFilterChange()" name="status">
+        <option [ngValue]="null">All</option>
+        <option value="submitted">Submitted</option>
+        <option value="under_review">Under Review</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+        <option value="changes_requested">Changes Requested</option>
+      </select>
+    </label>
+    <button type="button" class="link-btn" (click)="clearFilters()">Clear filters</button>
+  </div> -->
+
+  <app-data-grid #grid [columns]="columns" [rows]="rows" [loading]="loading()" exportName="request-analytics"
+    emptyText="No requests match this filter.">
+    <ng-template gridCell="student_name" let-r>{{ r.student_name }}</ng-template>
+    <ng-template gridCell="program_name" let-r>{{ r.program_name || '—' }}</ng-template>
+    <ng-template gridCell="batch_name" let-r>{{ r.batch_name || '—' }}</ng-template>
+    <ng-template gridCell="submitted_at" let-r>{{ r.submitted_at | date:'mediumDate' }}</ng-template>
+    <ng-template gridCell="assigned_faculty_name" let-r>{{ r.assigned_faculty_name || '—' }}</ng-template>
+    <ng-template gridCell="status" let-r>
+      <span class="status-pill" [class]="r.status">{{ statusLabel(r.status) }}</span>
+    </ng-template>
+    <ng-template gridCell="reviewed_at" let-r>{{ r.reviewed_at ? (r.reviewed_at | date:'mediumDate') : '—'
+      }}</ng-template>
+    <ng-template gridCell="remarks" let-r>{{ r.status === 'approved' ? (r.remarks || 'Completed') : (r.remarks || '—')
+      }}</ng-template>
+    <ng-template gridCell="updated_at" let-r>{{ r.updated_at ? (r.updated_at | date:'mediumDate') : '—' }}</ng-template>
+  </app-data-grid>
+</div>

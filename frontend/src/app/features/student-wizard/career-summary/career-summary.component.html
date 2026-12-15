@@ -1,0 +1,102 @@
+<ng-container *ngIf="profile">
+  <form class="panel card personal-1">
+    <!-- <h1>Target Job Roles &amp; Professional Summary</h1> -->
+
+    <fieldset [disabled]="locked">
+      <h2 class="form-section-title">Target Job Roles</h2>
+      <div class="target-roles">
+        <span class="form-label">
+          <small class="muted">Click up to {{ maxPicks }} in the order you prefer them: the first click is your top
+            priority.</small>
+        </span>
+        <div class="role-chips" *ngIf="pref.target_job_roles?.length">
+          <button type="button" class="role-chip" *ngFor="let role of pref.target_job_roles"
+            [class.picked]="priorityOf(role) > 0" [disabled]="priorityOf(role) === 0 && picked.length >= maxPicks"
+            [attr.aria-pressed]="priorityOf(role) > 0" (click)="toggleRole(role)">
+            <span class="role-rank" *ngIf="priorityOf(role) > 0">{{ priorityOf(role) }}</span>{{ role }}
+          </button>
+        </div>
+        <p class="muted small mt-2 mb-0" *ngIf="pref.target_job_roles?.length && !picked.length">
+          Nothing picked yet &mdash; all of these roles are shared with employers until you choose.
+        </p>
+        <p class="muted small mb-0" *ngIf="!pref.target_job_roles?.length">
+          {{ profile.program_id ? "Your programme hasn't listed any career opportunities yet." : 'Choose your programme
+          on the first step to see its target roles.' }}
+        </p>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h2 class="form-section-title mb-0">Professional Summary</h2>
+        <button class="btn-common" type="button" (click)="openSamples()" [disabled]="!picked.length"
+          [title]="!picked.length ? 'Pick your job targets first' : ''">AI Summary Samples</button>
+      </div>
+      <p class="muted small mt-2">
+       <b>✦ Not sure what to write? </b>
+          <small *ngIf="picked.length"> AI samples are written only for your selected job targets: <b>{{ picked.join(', ') }}</b>.</small>
+          <small *ngIf="!picked.length"> {{ locked ? 'No job targets were saved on your profile.' : 'Pick up to ' + maxPicks + ' job targets above first - the AI writes the summary only for the targets you select.' }}</small>
+      </p>
+    </fieldset>
+
+    <!-- Samples are read-only guidance, so they stay available after approval; only "Use this" needs the summary to be editable. -->
+   
+    <fieldset [disabled]="locked">
+      <label class="field full" for="summary">
+        <span class="form-label">Summary</span>
+        <textarea class="form-control" id="summary" name="summary" rows="8" [(ngModel)]="profile.professional_summary"
+          [maxlength]="maxChars"></textarea>
+        <span class="char-count" [class.over]="(profile.professional_summary?.length || 0) > maxChars">
+          {{ profile.professional_summary?.length || 0 }} / {{ maxChars }} characters — the generated CV must fit one A4
+          page
+        </span>
+      </label>
+    </fieldset>
+  </form>
+
+  <p class="error-text" *ngIf="error()">{{ error() }}</p>
+  <p class="error-text" *ngIf="generationError()">{{ generationError() }}</p>
+
+  <div class="actions d-flex flex-wrap gap-2">
+    <a class="btn" routerLink="/wizard/contact-links">&larr; Back</a>
+    <button class="primary btn btn-primary" type="button" (click)="next()" [disabled]="saving || generating">Next
+      &rarr;</button>
+  </div>
+
+  <!-- Sample summaries popup (read-only guidance, so it also opens once the profile is approved) -->
+  <div class="sample-modal" *ngIf="samplesOpen" (click)="onSamplesBackdrop($event)" role="dialog" aria-modal="true" aria-labelledby="sampleTitle">
+    <div class="sample-dialog">
+      <header>
+        <div>
+          <h2 id="sampleTitle">Sample professional summaries</h2>
+          <p *ngIf="sampleTargets.length && !loadingSamples">Written for: <span class="t" *ngFor="let t of sampleTargets">{{ t }}</span></p>
+        </div>
+        <button type="button" class="sample-close" (click)="closeSamples()" aria-label="Close">&times;</button>
+      </header>
+
+      <div class="sample-body">
+        <div class="sample-loading" *ngIf="loadingSamples"><span class="spin"></span> Writing sample summaries for your job targets&hellip;</div>
+        <p class="error-text" *ngIf="samplesError() && !loadingSamples">{{ samplesError() }}</p>
+
+        <div class="sample-list" *ngIf="!loadingSamples && samples.length">
+          <div class="sample" *ngFor="let s of samples">
+            <span class="style">{{ s.style }}</span>
+            <p>{{ s.text }}</p>
+            <div class="meta">
+              <span>{{ s.text.length }} characters</span>
+              <button class="btn-common" type="button" (click)="useSample(s.text); closeSamples()" [disabled]="locked"
+                [title]="locked ? 'Your profile is approved, so the summary cannot be changed' : 'Put this text in your summary'">Use this</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="samples-note locked-note" *ngIf="locked && !loadingSamples">Your profile is approved, so your summary can no longer be changed &mdash; these samples are for reference only.</p>
+        <p class="samples-note" *ngIf="!loadingSamples && samples.length">These are only examples, built from the skills your selected job targets require, the skills you have saved that match them, and your programme and education. Edit the text so it is true to you before pressing Next.
+          <ng-container *ngIf="!samplesAi">(The AI was unavailable, so simple template wording was used.)</ng-container></p>
+      </div>
+
+      <footer>
+        <button class="btn-common" type="button" (click)="showSamples()" [disabled]="loadingSamples">{{ loadingSamples ? 'Writing…' : 'Write new samples' }}</button>
+        <button class="btn" type="button" (click)="closeSamples()">Close</button>
+      </footer>
+    </div>
+  </div>
+</ng-container>

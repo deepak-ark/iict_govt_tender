@@ -1,0 +1,193 @@
+@import '../admin-crud.scss';
+
+.page-header {
+  margin-bottom: 6px;
+}
+
+.requests-page {
+  // padding: 1.5rem 0.25rem 3rem;
+  // max-width: 1280px;
+  padding: 15px 10px;
+}
+
+.stat-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-card {
+  background: #fff;
+  border: 1px solid var(--ap-border);
+  border-radius: 10px;
+  padding: 0.85rem 1.1rem;
+  flex: 0 0 24%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  strong {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    background: #ede7fb;
+    color: #4b2e91;
+  }
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    background: #f2f0fa; // lighter, more muted tint than the number pill
+    color: #6b6483; // muted dark tone, keeps label secondary
+  }
+
+  // match each card's number pill + label pill to its status meaning
+  &:nth-child(1) {
+    strong {
+      background: #ede7fb;
+      color: #4b2e91;
+    }
+
+    span {
+      background: #f2edfa;
+      color: #6b4fa8;
+    }
+  }
+
+  &:nth-child(2) {
+    strong {
+      background: #faf0cf;
+      color: #8a6a0a;
+    }
+
+    span {
+      background: #fbf5e2;
+      color: #a5822c;
+    }
+  }
+
+  &:nth-child(3) {
+    strong {
+      background: #d7f2df;
+      color: #1e7a3c;
+    }
+
+    span {
+      background: #e5f7ea;
+      color: #3c9c5f;
+    }
+  }
+
+  &:nth-child(4) {
+    strong {
+      background: #fde3e3;
+      color: #b3261e;
+    }
+
+    span {
+      background: #fdedec;
+      color: #c65a4f;
+    }
+  }
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.breakdown-card {
+  background: #fff;
+  border: 1px solid var(--ap-border);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+
+  h3 {
+    margin: 0 0 0.5rem;
+    font-size: 0.9rem;
+    color: var(--ap-700);
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    padding: 0.2rem 0;
+    border-bottom: 1px solid #f3f4f6;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
+.status-pill {
+
+  &.submitted,
+  &.under_review {
+    background: #fbf0da;
+    color: #9c6300;
+  }
+
+  &.approved {
+    background: #e3f5ec;
+    color: #187a55;
+  }
+
+  &.rejected {
+    background: #fdecea;
+    color: #c0392b;
+  }
+
+  &.changes_requested {
+    background: #eef2ff;
+    color: #3730a3;
+  }
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: flex-end;
+  margin-bottom: 1rem;
+
+  select,
+  input {
+    border: 1px solid var(--ap-border);
+    border-radius: 8px;
+    padding: 0.4rem 0.6rem;
+  }
+}
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

@@ -1,0 +1,14 @@
+<section class="panel records card">
+  <header>
+    <h1>CV Records &amp; Applications</h1>
+    <input #resumeInput type="file" accept=".pdf,.docx" hidden (change)="onResumeSelected($event)" />
+    <button type="button" class="btn" (click)="resumeInput.click()">Upload another CV</button>
+  </header>
+
+  <div class="entry-list" *ngIf="resumes.length">
+    <div class="entry-row" *ngFor="let r of resumes">
+      <div><strong>{{ r.original_filename }}</strong><span class="muted small"> &middot; {{ r.template_code }}</span></div>
+    </div>
+  </div>
+  <div class="empty" *ngIf="!resumes.length">No CVs uploaded yet.</div>
+</section>

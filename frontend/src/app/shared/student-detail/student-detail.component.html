@@ -1,0 +1,237 @@
+<ng-container *ngIf="detail">
+  <!-- At-a-glance counts -->
+  <div class="rv-glance">
+    <div [class.empty]="!detail.education.length"><strong>{{ detail.education.length }}</strong><span>Education</span>
+    </div>
+    <div [class.empty]="!softwareSkills.length"><strong>{{ softwareSkills.length }}</strong><span>Software skills</span>
+    </div>
+    <div [class.empty]="!softSkills.length"><strong>{{ softSkills.length }}</strong><span>Soft skills</span></div>
+    <div [class.empty]="!detail.projects.length"><strong>{{ detail.projects.length }}</strong><span>Projects</span>
+    </div>
+    <div [class.empty]="!detail.experience.length"><strong>{{ detail.experience.length
+        }}</strong><span>Experience</span></div>
+    <div [class.empty]="!detail.certifications.length"><strong>{{ detail.certifications.length
+        }}</strong><span>Certifications</span></div>
+    <div [class.empty]="!detail.awards.length"><strong>{{ detail.awards.length }}</strong><span>Awards</span></div>
+    <div [class.empty]="!detail.generated_resumes.length"><strong>{{ detail.generated_resumes.length
+        }}</strong><span>Resumes</span></div>
+  </div>
+
+  <!-- Personal & contact -->
+  <section class="rv-section rv-blue">
+    <header>
+      <h3>Personal &amp; Contact</h3>
+    </header>
+    <dl class="rv-fields">
+      <div>
+        <dt>Full name</dt>
+        <dd>{{ detail.profile.first_name }} {{ detail.profile.last_name }}</dd>
+      </div>
+      <div>
+        <dt>Student ID</dt>
+        <dd>{{ detail.profile.student_code || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Gender</dt>
+        <dd>{{ (detail.profile.gender | titlecase) || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Login email</dt>
+        <dd>{{ detail.profile.email || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Professional email</dt>
+        <dd>{{ detail.profile.professional_email || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Phone</dt>
+        <dd>{{ detail.profile.phone || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Location</dt>
+        <dd>{{ place(detail.profile.city, detail.profile.state) }}{{ detail.profile.country ? ', ' +
+          detail.profile.country : '' }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <!-- Links -->
+  <section class="rv-section rv-teal">
+    <header>
+      <h3>Professional Links</h3>
+    </header>
+    <dl class="rv-fields">
+      <div *ngFor="let l of links(detail.profile)">
+        <dt>{{ l.label }}</dt>
+        <dd>
+          <button type="button" class="rv-iconbtn" *ngIf="l.url" (click)="open(l.url)" [title]="'Open ' + l.label"
+            [attr.aria-label]="'Open ' + l.label">
+            <img src="assets/images/view-icon.svg" alt="" /> View
+          </button>
+          <span *ngIf="!l.url" class="rv-none">Not provided</span>
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <!-- Summary -->
+  <section class="rv-section rv-purple">
+    <header>
+      <h3>Professional Summary</h3>
+    </header>
+    <p class="rv-text" *ngIf="detail.profile.professional_summary">{{ detail.profile.professional_summary }}</p>
+    <p class="rv-none" *ngIf="!detail.profile.professional_summary">Not provided</p>
+  </section>
+
+  <!-- Education -->
+  <section class="rv-section rv-blue">
+    <header>
+      <h3>Education</h3><span class="rv-count">{{ detail.education.length }}</span>
+    </header>
+    <table class="rv-table" *ngIf="detail.education.length">
+      <thead>
+        <tr>
+          <th>Qualification</th>
+          <th>Institution</th>
+          <th>University / Board</th>
+          <th>Completed</th>
+          <th>Grade</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let e of detail.education">
+          <td><strong>{{ e.qualification }}</strong><span class="rv-sub" *ngIf="e.stream">{{ e.stream }}</span></td>
+          <td>{{ e.institution || '—' }}</td>
+          <td>{{ e.university_or_board || '—' }}</td>
+          <td>{{ month(e.completion_month) }}</td>
+          <td>{{ e.grade || '—' }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="rv-none" *ngIf="!detail.education.length">No education added</p>
+  </section>
+
+  <!-- Skills -->
+  <section class="rv-section rv-green">
+    <header>
+      <h3>Skills</h3><span class="rv-count">{{ detail.skills.length }}</span>
+    </header>
+    <div class="rv-skill-group" *ngIf="softwareSkills.length">
+      <h4>Software &amp; knowledge level</h4>
+      <div class="rv-chips">
+        <span class="rv-chip" *ngFor="let s of softwareSkills">{{ s.name || s.custom_name }}<em
+            [class]="s.proficiency">{{ s.proficiency }}</em></span>
+      </div>
+    </div>
+    <div class="rv-skill-group" *ngIf="softSkills.length">
+      <h4>Soft skills</h4>
+      <div class="rv-chips">
+        <span class="rv-chip plain" *ngFor="let s of softSkills">{{ s.name || s.custom_name }}</span>
+      </div>
+    </div>
+    <p class="rv-none" *ngIf="!detail.skills.length">No skills added</p>
+  </section>
+
+  <!-- Projects -->
+  <section class="rv-section rv-orange">
+    <header>
+      <h3>Projects</h3><span class="rv-count">{{ detail.projects.length }}</span>
+    </header>
+    <article class="rv-card" *ngFor="let p of detail.projects">
+      <div class="rv-card-head">
+        <strong>{{ p.title || p.title_override || 'Project' }}</strong>
+        <span class="rv-tag" *ngIf="p.project_type">{{ p.project_type }}</span>
+      </div>
+      <div class="rv-sub" *ngIf="p.role || p.tools">
+        <span *ngIf="p.role">Role: {{ p.role }}</span><span *ngIf="p.tools">Tools: {{ p.tools }}</span>
+      </div>
+      <p class="rv-text" *ngIf="p.description">{{ p.description }}</p>
+      <button type="button" class="rv-iconbtn" *ngIf="p.project_url" (click)="open(p.project_url)" title="Open project"
+        aria-label="Open project">
+        <img src="assets/images/view-icon.svg" alt="" /> View project
+      </button>
+    </article>
+    <p class="rv-none" *ngIf="!detail.projects.length">No projects added</p>
+  </section>
+
+  <!-- Experience -->
+  <section class="rv-section rv-purple">
+    <header>
+      <h3>Internship &amp; Experience</h3><span class="rv-count">{{ detail.experience.length }}</span>
+    </header>
+    <article class="rv-card" *ngFor="let x of detail.experience">
+      <div class="rv-card-head">
+        <strong>{{ x.title }}</strong>
+        <span class="rv-tag" *ngIf="x.employment_type">{{ statusLabel(x.employment_type) }}</span>
+        <span class="rv-date">{{ month(x.start_month) }} – {{ x.is_current ? 'Present' : month(x.end_month) }}</span>
+      </div>
+      <div class="rv-sub"><span>{{ x.organization }}</span><span *ngIf="x.proof_filename">Document: {{ x.proof_filename
+          }}</span></div>
+      <p class="rv-text" *ngIf="x.description">{{ x.description }}</p>
+    </article>
+    <p class="rv-none" *ngIf="!detail.experience.length">No experience added</p>
+  </section>
+
+  <!-- Certifications -->
+  <section class="rv-section rv-teal">
+    <header>
+      <h3>Certifications</h3><span class="rv-count">{{ detail.certifications.length }}</span>
+    </header>
+    <article class="rv-card" *ngFor="let c of detail.certifications">
+      <div class="rv-card-head">
+        <strong>{{ c.name }}</strong>
+        <span class="rv-date" *ngIf="c.issue_date">{{ month(c.issue_date) }}</span>
+      </div>
+      <div class="rv-sub">
+        <span *ngIf="c.issuing_organization">{{ c.issuing_organization }}</span>
+        <span *ngIf="c.credential_id">ID: {{ c.credential_id }}</span>
+        <span *ngIf="c.proof_filename">Proof: {{ c.proof_filename }}</span>
+      </div>
+      <button type="button" class="rv-iconbtn" *ngIf="c.credential_url" (click)="open(c.credential_url)"
+        title="Open credential" aria-label="Open credential">
+        <img src="assets/images/view-icon.svg" alt="" /> View credential
+      </button>
+    </article>
+    <p class="rv-none" *ngIf="!detail.certifications.length">No certifications added</p>
+  </section>
+
+  <!-- Awards -->
+  <section class="rv-section rv-orange">
+    <header>
+      <h3>Awards &amp; Achievements</h3><span class="rv-count">{{ detail.awards.length }}</span>
+    </header>
+    <article class="rv-card" *ngFor="let a of detail.awards">
+      <div class="rv-card-head">
+        <strong>{{ a.title }}</strong>
+        <span class="rv-date" *ngIf="a.award_date">{{ month(a.award_date) }}</span>
+      </div>
+      <div class="rv-sub" *ngIf="a.issuer || a.proof_filename"><span *ngIf="a.issuer">{{ a.issuer }}</span><span
+          *ngIf="a.proof_filename">Proof: {{ a.proof_filename }}</span></div>
+      <p class="rv-text" *ngIf="a.description">{{ a.description }}</p>
+    </article>
+    <p class="rv-none" *ngIf="!detail.awards.length">No awards added</p>
+  </section>
+
+  <!-- Generated resumes -->
+  <section class="rv-section rv-blue">
+    <header>
+      <h3>Generated Resumes</h3><span class="rv-count">{{ detail.generated_resumes.length }}</span>
+    </header>
+    <div class="rv-resume" *ngFor="let r of detail.generated_resumes">
+      <div>
+        <strong>{{ r.kind === 'pdf' ? 'ATS Resume (PDF)' : 'Portfolio website' }}</strong>
+        <span class="rv-sub inline">{{ r.template_code }} · {{ r.created_at | date:'medium' }}</span>
+      </div>
+      <div class="rv-resume-actions">
+        <button type="button" class="rv-iconbtn" (click)="viewResume.emit(r)" title="View" aria-label="View resume">
+          <img src="assets/images/view-icon.svg" alt="" /> View
+        </button>
+        <button type="button" class="rv-iconbtn" (click)="downloadResume.emit(r)" title="Download"
+          aria-label="Download resume">
+          <img src="assets/images/download.svg" alt="" /> Download
+        </button>
+      </div>
+    </div>
+    <p class="rv-none" *ngIf="!detail.generated_resumes.length">No resume generated by this student yet</p>
+  </section>
+</ng-container>

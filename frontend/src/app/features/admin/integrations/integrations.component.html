@@ -1,0 +1,51 @@
+<div class="integrations-page">
+  <div class="page-header">
+    <div>
+      <h1>Integrations</h1>
+      <!-- <p class="muted">Third-party accounts connected to the platform.</p> -->
+    </div>
+  </div>
+
+  <p *ngIf="loading()" class="muted">Loading&hellip;</p>
+
+  <section class="form-card" *ngIf="!loading()">
+    <h2>
+      LinkedIn Sign-In
+      <span class="status-badge" [class.configured]="config?.is_configured" [class.not-configured]="!config?.is_configured">
+        {{ config?.is_configured ? 'Configured' : 'Not configured' }}
+      </span>
+    </h2>
+    <p class="muted small">
+      Lets students verify their identity with "Sign in with LinkedIn" (OpenID Connect). This uses your
+      organization's standard LinkedIn Developer app credentials — note that this product only confirms
+      <em>who</em> a student is; it cannot fetch their profile URL, which students still enter themselves.
+    </p>
+
+    <p class="muted small"><strong>Step 1.</strong> In your LinkedIn Developer app, add this exact Redirect URL under Auth &rarr; OAuth 2.0 settings:</p>
+    <div class="redirect-uri-row">
+      <span>{{ config?.redirect_uri }}</span>
+      <button type="button" class="link-btn" (click)="copyRedirectUri()">Copy</button>
+    </div>
+
+    <p class="muted small"><strong>Step 2.</strong> Enter the app's Client ID and Client Secret below.</p>
+
+    <label class="field">
+      <span class="form-label">Client ID</span>
+      <input class="form-control" type="text" [(ngModel)]="clientId" name="clientId" autocomplete="off" />
+    </label>
+    <label class="field">
+      <span class="form-label">Client Secret</span>
+      <input
+        class="form-control" type="password" [(ngModel)]="clientSecret" name="clientSecret" autocomplete="new-password"
+        [placeholder]="config?.is_configured ? 'Enter a new secret to replace the saved one' : ''"
+      />
+    </label>
+
+    <p class="error-text" *ngIf="error()">{{ error() }}</p>
+    <p class="success-text" *ngIf="saved()">LinkedIn credentials saved.</p>
+
+    <button class="btn-common mt-2" type="button" (click)="save()" [disabled]="saving() || !clientId || !clientSecret">
+      {{ saving() ? 'Saving…' : 'Save Credentials' }}
+    </button>
+  </section>
+</div>

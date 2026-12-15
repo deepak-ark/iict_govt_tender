@@ -1,0 +1,82 @@
+<div class="resume-upload-page">
+<section class="panel card">
+  <h1>Upload CV &amp; Auto-fill</h1>
+  <p class="muted">
+    Extracted information is shown as suggestions below &mdash; nothing is written to your profile
+    until you review and accept it. Fields you've already filled in are never overwritten automatically.
+  </p>
+
+  <div class="upload-banner" *ngIf="status() === 'idle' || status() === 'error'">
+    <label class="btn btn-primary primary" for="cv-file-input">Select PDF or DOCX resume (up to 10 MB)</label>
+    <input id="cv-file-input" type="file" accept=".pdf,.docx" hidden (change)="onFileSelected($event)" />
+    <p class="error-text" *ngIf="error()">{{ error() }}</p>
+  </div>
+
+  <!-- Step 1: uploading — real browser progress -->
+  <div class="progress-state" *ngIf="status() === 'uploading'">
+    <p class="progress-label">Uploading your resume&hellip; {{ uploadProgress() }}%</p>
+    <div class="progress-track"><div class="progress-fill" [style.width.%]="uploadProgress()"></div></div>
+  </div>
+
+  <!-- Step 2: processing — AI extraction has no server-reported progress, so
+       this is an honest "still working" indicator, not a fake countdown -->
+  <div class="progress-state" *ngIf="status() === 'processing'">
+    <p class="progress-label">Analyzing your resume with AI&hellip; ({{ elapsedSeconds() }}s)</p>
+    <div class="progress-track"><div class="progress-fill indeterminate" [style.width.%]="processingProgress()"></div></div>
+    <p class="muted small">Extracting personal details, education, skills, projects, and certifications.</p>
+  </div>
+
+  <!-- Step 3: brief, explicit success moment before the auto-fill form appears -->
+  <div class="success-state" *ngIf="status() === 'analyzed'">
+    <p class="success-message">&#10003; Resume analyzed successfully!</p>
+    <p class="muted small">Loading your suggestions&hellip;</p>
+  </div>
+
+  <!-- Step 4: the auto-fill form — review and accept/reject each suggestion -->
+  <div class="extraction-review" *ngIf="status() === 'ready'">
+    <p class="success-message small-success">&#10003; Analysis complete &mdash; review your suggestions below.</p>
+    <h2>Review AI suggestions</h2>
+
+    <div class="diff-section" *ngIf="fieldChoices.length">
+      <h3>Profile fields</h3>
+      <div class="diff-row" *ngFor="let f of fieldChoices">
+        <label class="chip-check">
+          <input type="checkbox" [(ngModel)]="f.accept" />
+          <strong>{{ f.field }}</strong>
+          <span class="diff-suggested"> &rarr; "{{ f.suggested }}"</span>
+          <span class="pill-note warn" *ngIf="f.action === 'conflict'">differs from your current value: "{{ f.current }}"</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="diff-section" *ngFor="let l of listChoices">
+      <h3>New {{ sectionLabels[l.section] || l.section }} suggestions</h3>
+      <div class="diff-row" *ngFor="let item of l.items">
+        <label class="chip-check">
+          <input type="checkbox" [(ngModel)]="item.accept" />
+          {{ itemPreview(l.section, item.data) }}
+        </label>
+      </div>
+    </div>
+
+    <p class="empty-note" *ngIf="!fieldChoices.length && !listChoices.length">
+      No new suggestions were found in this resume &mdash; your profile may already be up to date.
+    </p>
+
+    <p class="error-text" *ngIf="error()">{{ error() }}</p>
+
+    <div class="actions d-flex flex-wrap gap-2">
+      <button class="btn" type="button" (click)="acceptAll()" [disabled]="applying()">Select all</button>
+      <button class="primary btn btn-primary" type="button" (click)="applyAccepted()" [disabled]="applying()">
+        {{ applying() ? 'Applying…' : 'Apply selected to my profile' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="success-state" *ngIf="status() === 'applied'">
+    <p class="success-message">&#10003; Your selected suggestions have been applied to your profile.</p>
+    <p class="muted small">Taking you to your profile&hellip;</p>
+    <a class="btn" routerLink="/wizard/personal-info">Go now</a>
+  </div>
+</section>
+</div>

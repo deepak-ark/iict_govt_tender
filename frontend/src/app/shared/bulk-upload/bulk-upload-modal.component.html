@@ -1,0 +1,90 @@
+<div class="app-modal bulk-layer" (click)="close()" role="dialog" aria-modal="true" aria-labelledby="bulkTitle">
+  <div class="app-modal-panel wide" (click)="$event.stopPropagation()">
+    <header class="app-modal-head">
+      <div>
+        <h2 id="bulkTitle">{{ title }}</h2>
+        <!-- <p>Upload an Excel (.xlsx) file with one {{ noun }} per row.</p> -->
+      </div>
+      <button type="button" class="app-modal-close" (click)="close()" aria-label="Close">&times;</button>
+    </header>
+
+    <div class="app-modal-body">
+      <!-- 1. choose a file -->
+      <ng-container *ngIf="step() === 'pick'">
+        <p class="bulk-step"><strong>1.</strong> Download the template and fill it in. All the columns are in the template; the ones marked <span class="required">*</span> are required.</p>
+        <p class="muted small" *ngIf="note">{{ note }}</p>
+        <button type="button" class="btn-common" (click)="downloadTemplate()"><i class="bi bi-download"></i> Download template</button>
+
+        <p class="bulk-step mt-3"><strong>2.</strong> Choose your filled-in file (up to 500 rows).</p>
+        <label class="bulk-drop">
+          <i class="bi bi-file-earmark-excel"></i>
+          <span>Click to choose an .xlsx file</span>
+          <input type="file" accept=".xlsx" hidden (change)="onFile($event)" />
+        </label>
+      </ng-container>
+
+      <!-- 2. review -->
+      <ng-container *ngIf="step() === 'review'">
+        <p class="bulk-step"><strong>{{ fileName }}</strong> &mdash; {{ rows.length }} {{ noun }}{{ rows.length === 1 ? '' : 's' }} found. Check the first few rows, then upload.</p>
+        <div class="bulk-preview">
+          <table>
+            <thead><tr><th>#</th><th *ngFor="let f of fields">{{ f.header }}</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let r of rows.slice(0, 5); let i = index">
+                <td>{{ i + 1 }}</td>
+                <td *ngFor="let f of fields">{{ r[f.key] }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted small" *ngIf="rows.length > 5">…and {{ rows.length - 5 }} more.</p>
+        <label class="chip-check mt-2" *ngIf="emailOption">
+          <input type="checkbox" [(ngModel)]="sendEmails" name="sendEmails" /> Send each student a welcome email with their temporary password
+        </label>
+      </ng-container>
+
+      <!-- 3. result -->
+      <ng-container *ngIf="step() === 'result' && result">
+        <div class="bulk-summary">
+          <span class="bulk-stat ok"><strong>{{ result.created }}</strong> created</span>
+          <span class="bulk-stat bad" *ngIf="result.failed"><strong>{{ result.failed }}</strong> failed</span>
+          <span class="bulk-stat"><strong>{{ result.total }}</strong> rows</span>
+        </div>
+        <p class="success-text" *ngIf="result.created && !result.failed">All {{ result.created }} {{ noun }}{{ result.created === 1 ? '' : 's' }} were created.</p>
+        <div class="bulk-actions">
+          <button type="button" class="btn" *ngIf="credentials && result.created" (click)="downloadCredentials()"><i class="bi bi-download"></i> Download login details (Excel)</button>
+          <button type="button" class="btn" *ngIf="failures.length" (click)="downloadErrors()"><i class="bi bi-download"></i> Download error report (Excel)</button>
+        </div>
+        <p class="muted small" *ngIf="credentials && result.created">Temporary passwords are only shown now &mdash; download them before closing.</p>
+
+        <div class="bulk-errors" *ngIf="failures.length">
+          <table>
+            <thead><tr><th>Row</th><th>What went wrong</th></tr></thead>
+            <tbody><tr *ngFor="let f of failures"><td>{{ f.row }}</td><td>{{ f.message }}</td></tr></tbody>
+          </table>
+          <p class="muted small mt-2 mb-0">Fix just these rows in your file and upload it again — rows that were created are skipped as duplicates.</p>
+        </div>
+      </ng-container>
+
+      <p class="error-text mt-2 mb-0" *ngIf="problem()">{{ problem() }}</p>
+    </div>
+
+    <footer class="app-modal-foot">
+      <ng-container [ngSwitch]="step()">
+        <ng-container *ngSwitchCase="'pick'">
+          <button type="button" class="btn" (click)="close()">Cancel</button>
+        </ng-container>
+        <ng-container *ngSwitchCase="'review'">
+          <button type="button" class="btn-common" (click)="again()" [disabled]="uploading()">Choose another file</button>
+          <button type="button" class="btn-common" (click)="upload()" [disabled]="uploading()">
+            {{ uploading() ? 'Uploading…' : 'Upload ' + rows.length + ' ' + noun + (rows.length === 1 ? '' : 's') }}
+          </button>
+        </ng-container>
+        <ng-container *ngSwitchCase="'result'">
+          <button type="button" class="btn-common" (click)="again()">Upload another file</button>
+          <button type="button" class="btn-common" (click)="close()">Done</button>
+        </ng-container>
+      </ng-container>
+    </footer>
+  </div>
+</div>

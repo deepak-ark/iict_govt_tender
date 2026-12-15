@@ -1,0 +1,81 @@
+<ng-container *ngIf="profile">
+    <form class="panel card contact-links-card personal-1">
+      <p class="muted" *ngIf="profile && !profile.program_id">
+        Choose your programme on the first step and its links will be filled in here.
+      </p>
+
+      <section class="form-section" aria-labelledby="contact-details-heading">
+        <h1 id="contact-details-heading">
+          Contact details <ng-container *ngIf="program">| {{ program.name }}</ng-container>
+        </h1>
+        <p #errorBox class="error-text error-highlight" role="alert" *ngIf="error()">
+          <span class="error-icon" aria-hidden="true">!</span>
+          <span>{{ error() }}</span>
+        </p>
+        <div class="fields contact-grid">
+        <label class="field" for="phone">
+          <span class="form-label">Phone</span>
+          <input class="form-control" id="phone" name="phone" type="tel" [(ngModel)]="profile.phone" />
+        </label>
+        <label class="field" for="profEmail">
+          <span class="form-label">Professional Email</span>
+          <input class="form-control" id="profEmail" name="profEmail" type="email"
+            [(ngModel)]="profile.professional_email" />
+        </label>
+        </div>
+      </section>
+
+      <section class="form-section professional-links" aria-labelledby="professional-links-heading">
+        <div class="section-heading">
+          <h2 id="professional-links-heading">Professional links</h2>
+          <span class="required-key"><span class="required">*</span> Required fields</span>
+        </div>
+
+        <div class="fields links-grid">
+        <label class="field" for="linkedin">
+          <span class="form-label">
+            LinkedIn Profile <span class="required">*</span>
+            <span class="pill-note" *ngIf="profile.linkedin_verified_at">LinkedIn Verified ✓</span>
+          </span>
+          <input class="form-control" id="linkedin" name="linkedin" type="url" [(ngModel)]="profile.linkedin_url"
+            required />
+        </label>
+        <label class="field" for="github">
+          <span class="form-label">GitHub Profile <span class="required" *ngIf="isRequired('github')">*</span></span>
+          <input class="form-control" id="github" name="github" type="url" placeholder="https://github.com/..."
+            [(ngModel)]="profile.github_url" [required]="isRequired('github')" />
+        </label>
+        <label class="field full-width" for="portfolio">
+          <span class="form-label">Portfolio Website <span class="required">*</span></span>
+          <input class="form-control" id="portfolio" name="portfolio" type="url" placeholder="https://..."
+            [(ngModel)]="profile.portfolio_url" required />
+        </label>
+        <label class="field" for="youtube">
+          <span class="form-label">YouTube Showreel <span class="required" *ngIf="isRequired('youtube')">*</span></span>
+          <input class="form-control" id="youtube" name="youtube" type="url" placeholder="https://youtube.com/..."
+            [(ngModel)]="profile.youtube_url" [required]="isRequired('youtube')" />
+        </label>
+        <label class="field" for="artstation">
+          <span class="form-label">ArtStation Profile <span class="required" *ngIf="isRequired('artstation')">*</span></span>
+          <input class="form-control" id="artstation" name="artstation" type="url" placeholder="https://artstation.com/..."
+            [(ngModel)]="profile.artstation_url" [required]="isRequired('artstation')" />
+        </label>
+        <label class="field" for="behance">
+          <span class="form-label">Behance Profile <span class="required" *ngIf="isRequired('behance')">*</span></span>
+          <input class="form-control" id="behance" name="behance" type="url" placeholder="https://behance.net/..."
+            [(ngModel)]="profile.behance_url" [required]="isRequired('behance')" />
+        </label>
+        </div>
+      </section>
+
+    </form>
+
+    <div class="actions d-flex flex-wrap gap-2">
+      <a class="btn" routerLink="/wizard/personal-info">&larr; Back</a>
+      <!-- <button class="btn" type="button" (click)="save()" [disabled]="saving">
+          {{ saving ? 'Saving…' : (saved ? 'Saved ✓' : 'Save') }}
+      </button> -->
+      <button class="primary btn btn-primary" type="button" (click)="next()" [disabled]="saving">Next &rarr;</button>
+    </div>
+  
+</ng-container>

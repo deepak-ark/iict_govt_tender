@@ -1,0 +1,61 @@
+<div class="dg">
+  <div class="dg-scroll">
+    <table class="dg-table">
+      <thead>
+        <tr>
+          <th *ngFor="let c of columns" [style.width]="c.width" [style.text-align]="c.align || 'left'">
+            <div class="dg-th" [class.dg-th-right]="c.align === 'right'" [class.dg-th-center]="c.align === 'center'">
+              <button
+                type="button" class="dg-label" [class.dg-sortable]="c.sortable !== false"
+                (click)="sort(c)" [attr.aria-label]="'Sort by ' + c.label"
+              >
+                {{ c.label }}
+                <i class="bi" *ngIf="sortKey === c.key" [ngClass]="sortDir === 'asc' ? 'bi-caret-up-fill' : 'bi-caret-down-fill'"></i>
+              </button>
+              <button
+                type="button" class="dg-filter-btn" *ngIf="c.filterable" [class.active]="!!filters[c.key]"
+                (click)="toggleFilter(c, $event)" [attr.aria-label]="'Filter ' + c.label" title="Filter"
+              ><i class="bi bi-funnel"></i></button>
+
+              <div class="dg-filter-pop" *ngIf="openFilter === c.key" (click)="$event.stopPropagation()">
+                <input
+                  type="text" class="dg-filter-input" [(ngModel)]="filters[c.key]" (ngModelChange)="onFilterChange()"
+                  [placeholder]="'Filter ' + c.label" [name]="'filter-' + c.key" autofocus
+                />
+                <button type="button" class="dg-filter-clear" (click)="clearFilter(c)" [disabled]="!filters[c.key]">Clear</button>
+              </div>
+            </div>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="loading"><td [attr.colspan]="columns.length" class="dg-empty">Loading&hellip;</td></tr>
+        <ng-container *ngIf="!loading">
+          <tr *ngFor="let row of pageRows">
+            <td *ngFor="let c of columns" [style.text-align]="c.align || 'left'">
+              <ng-container *ngIf="template(c.key) as tpl; else plain">
+                <ng-container *ngTemplateOutlet="tpl; context: { $implicit: row }"></ng-container>
+              </ng-container>
+              <ng-template #plain><span class="dg-text">{{ display(row, c) }}</span></ng-template>
+            </td>
+          </tr>
+          <tr *ngIf="!pageRows.length"><td [attr.colspan]="columns.length" class="dg-empty">{{ emptyText }}</td></tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="dg-footer">
+    <select class="dg-page-size" [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()" name="dgPageSize" aria-label="Page size">
+      <option *ngFor="let n of pageSizeOptions" [ngValue]="n">{{ n }} per page</option>
+    </select>
+    <span class="dg-range"><strong>{{ rangeStart }}</strong> to <strong>{{ rangeEnd }}</strong> of <strong>{{ total | number }}</strong></span>
+    <div class="dg-pager">
+      <button type="button" class="dg-nav" (click)="goTo(1)" [disabled]="page === 1" aria-label="First page"><i class="bi bi-chevron-bar-left"></i></button>
+      <button type="button" class="dg-nav" (click)="goTo(page - 1)" [disabled]="page === 1" aria-label="Previous page"><i class="bi bi-chevron-left"></i></button>
+      <span class="dg-page">Page <strong>{{ page }}</strong> of <strong>{{ totalPages | number }}</strong></span>
+      <button type="button" class="dg-nav" (click)="goTo(page + 1)" [disabled]="page === totalPages" aria-label="Next page"><i class="bi bi-chevron-right"></i></button>
+      <button type="button" class="dg-nav" (click)="goTo(totalPages)" [disabled]="page === totalPages" aria-label="Last page"><i class="bi bi-chevron-bar-right"></i></button>
+    </div>
+  </div>
+</div>

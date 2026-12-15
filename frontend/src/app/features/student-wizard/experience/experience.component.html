@@ -1,0 +1,96 @@
+    <section class="panel card personal-1">
+      <div class="panel-head">
+        <h1>Internship / Work Experience</h1>
+      </div>
+      <p #errorBox class="error-text error-highlight" role="alert" *ngIf="error()">
+        <span class="error-icon" aria-hidden="true">!</span>
+        <span>{{ error() }}</span>
+      </p>
+      <p class="muted" *ngIf="locked">Your profile has been approved, so your experience can no longer be edited.</p>
+
+      <fieldset class="edu-list" [disabled]="locked">
+        <div class="edu-card" *ngFor="let c of cards; let i = index; trackBy: trackByIndex">
+          <div class="edu-card-head">
+            <span class="edu-card-title">{{ heading(i) }}</span>
+            <button class="edu-remove" type="button" (click)="remove(i)"
+              *ngIf="!locked && (cards.length > 1 || c.id)">Remove</button>
+          </div>
+
+          <div class="row g-3">
+            <label class="edu-field col-12 col-md-6">
+              <span class="edu-label">Organisation <span class="required">*</span></span>
+              <input class="form-control" type="text" [name]="'org' + i" [(ngModel)]="c.organization" maxlength="150" />
+            </label>
+            <label class="edu-field col-12 col-md-6">
+              <span class="edu-label">Position / Role <span class="required">*</span></span>
+              <input class="form-control" type="text" [name]="'title' + i" [(ngModel)]="c.title" maxlength="150" />
+            </label>
+            <label class="edu-field col-12 col-md-6">
+              <span class="edu-label">Type <span class="required">*</span></span>
+              <select class="form-select" [name]="'type' + i" [(ngModel)]="c.employment_type">
+                <option [ngValue]="null">&mdash; Select &mdash;</option>
+                <option *ngFor="let t of typesFor(c)" [value]="t.value">{{ t.label }}</option>
+              </select>
+            </label>
+            <label class="edu-field col-12 col-md-6">
+              <span class="edu-label">Start <span class="required">*</span></span>
+              <input class="form-control" type="month" [name]="'start' + i" [(ngModel)]="c.start_month" />
+            </label>
+            <label class="edu-field col-12 col-md-6">
+              <span class="edu-label">End <span class="required" *ngIf="!c.is_current">*</span></span>
+              <input class="form-control" type="month" [name]="'end' + i" [(ngModel)]="c.end_month"
+                [disabled]="!!c.is_current" />
+            </label>
+            <div class="edu-field col-12 col-md-6 d-flex align-items-end">
+              <label class="chip-check mb-2">
+                <input type="checkbox" [name]="'current' + i" [(ngModel)]="c.is_current"
+                  (ngModelChange)="onCurrentChange(c)" />
+                Currently working here
+              </label>
+            </div>
+          </div>
+
+          <label class="edu-field">
+            <span class="edu-label">Responsibilities &amp; achievements (one bullet per line) <span class="required">*</span></span>
+            <textarea class="form-control" rows="4" [name]="'description' + i" [(ngModel)]="c.description"
+              [attr.maxlength]="descriptionMax"></textarea>
+            <span class="char-count text-end d-block" [class.over]="descriptionLength(c) > descriptionMax">
+              {{ descriptionLength(c) }}/{{ descriptionMax }}
+            </span>
+          </label>
+
+          <div class="edu-field mb-0">
+            <span class="edu-label">Supporting Document (offer / experience / internship letter)</span>
+            <div class="proof-line" *ngIf="c.proof_asset_id && !c.pendingFile">
+              <a href="#" class="proof-name" (click)="viewProof($event, c)"
+                title="Open the uploaded document in a new tab">{{ c.proof_filename || 'View document' }}</a>
+            </div>
+            <ng-container *ngIf="!locked">
+              <input class="form-control" type="file" accept=".pdf,.jpg,.jpeg,.png"
+                (change)="onProofSelected($event, c)" />
+              <span class="form-hint" *ngIf="c.pendingFile">{{ c.pendingFile.name }} &mdash; uploads when you save</span>
+              <span class="form-hint" *ngIf="!c.pendingFile && c.proof_asset_id">Choose a new file to replace it. PDF,
+                JPG or PNG.</span>
+              <span class="form-hint" *ngIf="!c.pendingFile && !c.proof_asset_id">Optional. PDF, JPG or PNG.</span>
+            </ng-container>
+            <span class="form-hint" *ngIf="locked && !c.proof_asset_id">No document uploaded.</span>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="text-center" *ngIf="!locked">
+        <button class="add btn mt-3" type="button" (click)="add()">+ Add Experience</button>
+        <p class="muted small mt-2 mb-0">Only the latest two experiences appear on the generated CV; the rest stay on
+          your profile and portfolio. Keep responsibilities near {{ descriptionGuide }} characters so they fit.</p>
+      </div>
+    </section>
+
+
+    <div class="actions d-flex flex-wrap gap-2">
+      <a class="btn" routerLink="/wizard/projects">&larr; Back</a>
+      <!-- <button class="btn" type="button" (click)="save()" [disabled]="saving" *ngIf="!locked">
+        {{ saving ? 'Saving…' : (saved ? 'Saved ✓' : 'Save') }}
+      </button> -->
+      <button class="primary btn btn-primary" type="button" (click)="next()" [disabled]="saving">Next &rarr;</button>
+    </div>
+  

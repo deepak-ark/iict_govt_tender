@@ -1,0 +1,70 @@
+    <section class="panel card personal-1">
+      <div class="panel-head">
+        <h1>Award &amp; Achievements</h1>
+      </div>
+      <p class="muted" *ngIf="locked">Your profile has been approved, so your awards can no longer be edited.</p>
+
+      <fieldset class="edu-list" [disabled]="locked">
+        <div class="edu-card" *ngFor="let c of cards; let i = index; trackBy: trackByIndex">
+          <div class="edu-card-head">
+            <span class="edu-card-title">{{ heading(i) }}</span>
+            <button class="edu-remove" type="button" (click)="remove(i)"
+              *ngIf="!locked && (cards.length > 1 || c.id)">Remove</button>
+          </div>
+
+          <div class="row g-3">
+            <label class="edu-field col-12 col-md-6">
+              <span class="edu-label">Title <span class="required">*</span></span>
+              <input class="form-control" type="text" [name]="'title' + i" [(ngModel)]="c.title" maxlength="200" />
+            </label>
+            <label class="edu-field col-12 col-md-6">
+              <span class="edu-label">Issuer / Awarded By</span>
+              <input class="form-control" type="text" [name]="'issuer' + i" [(ngModel)]="c.issuer" maxlength="200" />
+            </label>
+            <label class="edu-field col-12 col-md-6">
+              <span class="edu-label">Date</span>
+              <input class="form-control" type="month" [name]="'date' + i" [(ngModel)]="c.award_month" />
+            </label>
+          </div>
+
+          <label class="edu-field">
+            <span class="edu-label">Description</span>
+            <textarea class="form-control" rows="3" [name]="'description' + i" [(ngModel)]="c.description"
+              [attr.maxlength]="descriptionMax"></textarea>
+            <span class="char-count text-end d-block" [class.over]="descriptionLength(c) >= descriptionMax">
+              {{ descriptionLength(c) }}/{{ descriptionMax }}
+            </span>
+          </label>
+
+          <div class="edu-field mb-0">
+            <span class="edu-label">Proof (certificate / award file)</span>
+            <div class="proof-line" *ngIf="c.proof_asset_id && !c.pendingFile">
+              <span class="proof-name">{{ c.proof_filename || 'Proof uploaded' }}</span>
+              <button class="btn-common" type="button" (click)="viewProof(c)">View proof</button>
+            </div>
+            <input class="form-control" type="file" accept=".pdf,.jpg,.jpeg,.png"
+              (change)="onProofSelected($event, c)" />
+            <span class="form-hint" *ngIf="c.pendingFile">{{ c.pendingFile.name }} &mdash; uploads when you save</span>
+            <span class="form-hint" *ngIf="!c.pendingFile && c.proof_asset_id">Choose a new file to replace it. PDF, JPG
+              or PNG.</span>
+            <span class="form-hint" *ngIf="!c.pendingFile && !c.proof_asset_id">PDF, JPG or PNG. Reviewers can open it
+              from your profile.</span>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="text-center" *ngIf="!locked">
+        <button class="add btn mt-3" type="button" (click)="add()">+ Add Award</button>
+      </div>
+    </section>
+
+    <p class="error-text" *ngIf="error()">{{ error() }}</p>
+
+    <div class="actions d-flex flex-wrap gap-2">
+      <a class="btn" routerLink="/wizard/certifications">&larr; Back</a>
+      <!-- <button class="btn" type="button" (click)="save()" [disabled]="saving" *ngIf="!locked">
+        {{ saving ? 'Saving…' : (saved ? 'Saved ✓' : 'Save') }}
+      </button> -->
+      <button class="primary btn btn-primary" type="button" (click)="next()" [disabled]="saving">Next &rarr;</button>
+    </div>
+  

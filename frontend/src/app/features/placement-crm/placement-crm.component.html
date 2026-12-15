@@ -1,0 +1,110 @@
+<h1 class="visually-hidden">Placement CRM</h1>
+<div class="page-stack">
+
+  <section class="panel card">
+    <h2>Scheduled job extraction &mdash; default time</h2>
+    <p class="muted">
+      Runs every morning by default. Change the cron expression below (5 fields: minute hour day month weekday)
+      and Celery Beat picks it up within 30 seconds &mdash; no redeploy needed.
+    </p>
+    <div class="fields row gy-3" *ngIf="schedulerConfig">
+      <label class="field col-12 col-md-6">
+        <span class="form-label">Default cron ({{ schedulerConfig.timezone }})</span>
+        <input class="form-control" type="text" [(ngModel)]="cronDraft" name="cron" placeholder="0 7 * * *" />
+      </label>
+    </div>
+    <div class="actions d-flex flex-wrap gap-2">
+      <button class="primary btn btn-primary" type="button" (click)="saveSchedule()" [disabled]="savingSchedule()">
+        {{ savingSchedule() ? 'Saving…' : (scheduleSaved() ? 'Saved ✓' : 'Save schedule') }}
+      </button>
+    </div>
+  </section>
+
+  <section class="panel card">
+    <h2>Job sources (per-program extraction links)</h2>
+    <p class="muted">Each source can override the default schedule &mdash; e.g. run twice a day for a high-traffic
+      board.</p>
+
+    <div class="entry-list" *ngIf="jobSources.length">
+      <div class="entry-row" *ngFor="let s of jobSources">
+        <div>
+          <strong>{{ s.label }}</strong> &middot; {{ programName(s.program_id) }}
+          <div class="muted small">{{ s.url }}</div>
+          <div class="muted small">
+            Schedule: {{ s.cron_override || 'uses default' }} &middot;
+            Last run: {{ (s.last_run_at | date: 'd MMM y, h:mm a') || 'never' }} IST
+            <span class="pill-note warn" *ngIf="s.consecutive_failure_count >= 3">{{ s.consecutive_failure_count }}
+              consecutive failures</span>
+          </div>
+        </div>
+        <div class="button-row d-flex gap-2">
+          <button class="btn" type="button" (click)="runNow(s)" [disabled]="runningNow() === s.id">
+            {{ runningNow() === s.id ? 'Running…' : 'Run now' }}
+          </button>
+          <button class="remove btn btn-outline-danger" type="button" (click)="deactivate(s)"
+            *ngIf="s.is_active">Deactivate</button>
+        </div>
+      </div>
+    </div>
+    <p class="empty-note" *ngIf="!jobSources.length">No job sources configured yet.</p>
+
+    <div class="fields row gy-3 add-form">
+      <label class="field col-12 col-md-6">
+        <span class="form-label">Program</span>
+        <select class="form-select" [(ngModel)]="newSource.program_id" name="sourceProgram">
+          <option [ngValue]="null">&mdash; Select &mdash;</option>
+          <option *ngFor="let p of programs" [ngValue]="p.id">{{ p.name }}</option>
+        </select>
+      </label>
+      <label class="field col-12 col-md-6">
+        <span class="form-label">Label</span>
+        <input class="form-control" type="text" [(ngModel)]="newSource.label" name="sourceLabel" />
+      </label>
+      <label class="field full col-12">
+        <span class="form-label">Source URL</span>
+        <input class="form-control" type="url" [(ngModel)]="newSource.url" name="sourceUrl" />
+      </label>
+      <label class="field col-12 col-md-6">
+        <span class="form-label">Cron override (optional)</span>
+        <input class="form-control" type="text" [(ngModel)]="newSource.cron_override" name="sourceCron"
+          placeholder="leave blank to use default" />
+      </label>
+    </div>
+    <button class="add btn" type="button" (click)="addSource()">+ Add Job Source</button>
+  </section>
+
+  <section class="panel card">
+    <h2>Extraction log</h2>
+    <p class="muted">Execution time, source, counts, and errors &mdash; one row per run.</p>
+    <div class="overflow">
+      <table class="log-table" *ngIf="runs.length">
+        <thead>
+          <tr>
+            <th>Started</th>
+            <th>Trigger</th>
+            <th>Status</th>
+            <th>Extracted</th>
+            <th>New</th>
+            <th>Updated</th>
+            <th>Failed</th>
+            <th>Error</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of runs" [class.row-failed]="r.status === 'failed'">
+            <td>{{ r.started_at | date: 'd MMM y, h:mm a' }} IST</td>
+            <td>{{ r.trigger }}</td>
+            <td>{{ r.status }}</td>
+            <td>{{ r.jobs_extracted }}</td>
+            <td>{{ r.jobs_new }}</td>
+            <td>{{ r.jobs_updated }}</td>
+            <td>{{ r.jobs_failed }}</td>
+            <td class="error-cell">{{ r.error_message }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="empty-note" *ngIf="!runs.length">No extraction runs yet — use "Run now" above to trigger one.</p>
+    </div>
+  </section>
+
+</div>

@@ -1,0 +1,39 @@
+    <section class="panel card personal-1">
+      <div class="panel-head">
+        <h1>Software &amp; Knowledge Level</h1>
+        <span class="pill-note">Mandatory</span>
+      </div>
+      <p class="muted" *ngIf="locked">Your profile has been approved, so your skills can no longer be edited.</p>
+
+      <div class="skill-suggestions" *ngIf="!locked && suggestions.length">
+        <span class="skill-suggestions-label">Suggested for your course:</span>
+        <button type="button" class="suggest-chip" *ngFor="let s of suggestions" (click)="addSuggestion(s)">+ {{ s.name
+          }}</button>
+      </div>
+
+      <fieldset class="skill-list" [disabled]="locked">
+        <div class="skill-row" *ngFor="let r of rows; let i = index; trackBy: trackByIndex">
+          <input class="form-control skill-name" type="text" [name]="'skill' + i" [(ngModel)]="r.name"
+            placeholder="Software / skill name, e.g. Unreal Engine" />
+          <select class="form-select skill-level" [name]="'level' + i" [(ngModel)]="r.proficiency">
+            <option *ngFor="let l of levels" [value]="l.value">{{ l.label }}</option>
+          </select>
+          <button class="edu-remove" type="button" (click)="remove(i)" *ngIf="!locked">Remove</button>
+        </div>
+      </fieldset>
+
+      <div class="text-center" *ngIf="!locked">
+        <button class="add btn mt-3" type="button" (click)="add()">+ Add Skill</button>
+      </div>
+    </section>
+
+    <p class="error-text" *ngIf="error()">{{ error() }}</p>
+
+    <div class="actions d-flex flex-wrap gap-2">
+      <a class="btn" routerLink="/wizard/education">&larr; Back</a>
+      <!-- <button class="btn" type="button" (click)="save()" [disabled]="saving" *ngIf="!locked">
+        {{ saving ? 'Saving…' : (saved ? 'Saved ✓' : 'Save') }}
+      </button> -->
+      <button class="primary btn btn-primary" type="button" (click)="next()" [disabled]="saving">Next &rarr;</button>
+    </div>
+  

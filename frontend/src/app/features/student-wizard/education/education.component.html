@@ -1,0 +1,65 @@
+    <section class="panel card personal-1">
+      <div class="panel-head">
+        <h1>Educational Qualification</h1>
+        <span class="pill-note">Add latest education first</span>
+      </div>
+      <p class="muted" *ngIf="locked">Your profile has been approved, so your education can no longer be edited.</p>
+
+      <fieldset class="edu-list" [disabled]="locked">
+        <div class="edu-card" *ngFor="let e of entries; let i = index; trackBy: trackByIndex">
+          <div class="edu-card-head">
+            <span class="edu-card-title">{{ heading(i) }}</span>
+            <button class="edu-remove" type="button" (click)="remove(i)"
+              *ngIf="!locked && (entries.length > 1 || e.id)">Remove</button>
+          </div>
+
+          <label class="edu-field">
+            <span class="edu-label">Qualification <span class="required">*</span></span>
+            <select class="form-select" [name]="'qualification' + i" [(ngModel)]="e.qualification">
+              <option value="">&mdash; Select &mdash;</option>
+              <option *ngFor="let q of optionsFor(e)" [value]="q">{{ q }}</option>
+            </select>
+          </label>
+          <label class="edu-field">
+            <span class="edu-label">Programme / Stream</span>
+            <input class="form-control" type="text" [name]="'stream' + i" [(ngModel)]="e.stream"
+              placeholder="e.g. Computer Engineering" />
+          </label>
+          <label class="edu-field">
+            <span class="edu-label">Institution</span>
+            <input class="form-control" type="text" [name]="'institution' + i" [(ngModel)]="e.institution" />
+          </label>
+          <label class="edu-field">
+            <span class="edu-label">University / Board</span>
+            <input class="form-control" type="text" [name]="'university' + i" [(ngModel)]="e.university_or_board" />
+          </label>
+          <div class="row g-3">
+            <label class="edu-field col-12 col-md-6">
+              <span class="edu-label">Completion</span>
+              <input class="form-control" type="month" [name]="'completion' + i" [(ngModel)]="e.completion_month" [max]="maxMonth" />
+            </label>
+            <label class="edu-field col-12 col-md-6">
+              <span class="edu-label">% / CGPA</span>
+              <input class="form-control" type="text" [name]="'grade' + i" [(ngModel)]="e.grade" />
+            </label>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="text-center" *ngIf="!locked">
+        <button class="add btn mt-3" type="button" (click)="add()">+ Add Education</button>
+        <p class="muted small mt-2 mb-0">Only the latest two qualifications appear on the generated CV; the rest stay on
+          your profile and portfolio.</p>
+      </div>
+    </section>
+
+    <p class="error-text" *ngIf="error()">{{ error() }}</p>
+
+    <div class="actions d-flex flex-wrap gap-2">
+      <a class="btn" routerLink="/wizard/career-summary">&larr; Back</a>
+      <!-- <button class="btn" type="button" (click)="save()" [disabled]="saving" *ngIf="!locked">
+        {{ saving ? 'Saving…' : (saved ? 'Saved ✓' : 'Save') }}
+      </button> -->
+      <button class="primary btn btn-primary" type="button" (click)="next()" [disabled]="saving">Next &rarr;</button>
+    </div>
+  

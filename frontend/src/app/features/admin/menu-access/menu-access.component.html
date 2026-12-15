@@ -1,0 +1,45 @@
+  <div class="menu-access-page">
+
+  
+ <div class="menu-access-title">
+    <div>
+      <h1>Menu Access</h1>
+      <p class="muted mb-2"> Choose which menus each role can see after login</p>
+    </div>
+  </div>
+
+  <p class="error-text" *ngIf="error()">{{ error() }}</p>
+  <p class="success-text" *ngIf="savedRole()">Saved — {{ savedRole() }}'s menu access updated.</p>
+
+  <div class="overflow" *ngIf="matrix">
+    <table class="log-table menu-access-table">
+      <thead>
+        <tr>
+          <th>Role</th>
+          <th *ngFor="let m of matrix.menus">{{ m.label }}</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let role of matrix.roles">
+          <td><strong>{{ role.name }}</strong></td>
+          <td *ngFor="let m of matrix.menus" class="menu-check-cell">
+            <input
+              type="checkbox"
+              [checked]="isChecked(role.code, m.code)"
+              (change)="toggle(role.code, m.code)"
+              [attr.aria-label]="role.name + ' — ' + m.label"
+            />
+          </td>
+          <td>
+            <button class="table-grid-btn" type="button" (click)="save(role)" [disabled]="saving() === role.code">
+              {{ saving() === role.code ? 'Saving…' : 'Save' }}
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="empty-note" *ngIf="!matrix.roles.length">No configurable roles found.</p>
+  </div>
+
+</div>

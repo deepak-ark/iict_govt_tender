@@ -1,0 +1,71 @@
+<div class="users-page">
+  <div class="page-header mb-2">
+    <div>
+      <h1>User Management</h1>
+      <!-- <p class="muted">Create and manage Faculty and TPA accounts. Students are added and bulk-uploaded from the Students screen.</p> -->
+    </div>
+    <span class="header-actions">
+      <button type="button" class="btn-common" (click)="createOpen = true">+ Create User</button>
+      <button type="button" class="btn-common" (click)="grid.exportExcel()" [disabled]="grid.exporting" title="Download these rows as an Excel file"><i class="bi bi-file-earmark-excel"></i> {{ grid.exporting ? 'Exporting…' : 'Export to Excel' }}</button>
+    </span>
+  </div>
+
+  <p class="success-text" *ngIf="successMessage()">
+    {{ successMessage() }} <button type="button" class="link-btn" (click)="successMessage.set(null)">Dismiss</button>
+  </p>
+  <p class="error-text" *ngIf="error()">{{ error() }}</p>
+
+  <app-data-grid #grid [columns]="columns" [rows]="users" [loading]="loading()" exportName="users" emptyText="No users match.">
+    <ng-template gridCell="name" let-u>{{ u.first_name }} {{ u.last_name }}</ng-template>
+
+    <ng-template gridCell="faculty_type" let-u>
+      <span class="ftype-pill" [class.guest]="u.faculty_type === 'guest'" *ngIf="u.faculty_type; else noType">{{ facultyTypeLabel(u.faculty_type) }}</span>
+      <ng-template #noType>&mdash;</ng-template>
+    </ng-template>
+    <ng-template gridCell="role_code" let-u>
+      <span class="role-pill">{{ roleLabel(u.role_code) }}</span>
+    </ng-template>
+
+
+    <ng-template gridCell="assigned" let-u>
+      <ng-container *ngIf="teacherOf(u); else noAssign">
+        <span class="asg-summary" *ngIf="assignedBatchCount(u); else none" [title]="assignedText(u)">
+          {{ assignedGroups(u).length }} program{{ assignedGroups(u).length === 1 ? '' : 's' }} &middot; {{ assignedBatchCount(u) }} batch{{ assignedBatchCount(u) === 1 ? '' : 'es' }}
+        </span>
+        <ng-template #none><span class="muted">Not assigned</span></ng-template>
+      </ng-container>
+      <ng-template #noAssign>&mdash;</ng-template>
+    </ng-template>
+
+    <ng-template gridCell="status" let-u>
+      <span class="status-pill" [class]="u.is_active ? 'active' : 'inactive'">{{ u.is_active ? 'Active' : 'Inactive' }}</span>
+    </ng-template>
+
+    <ng-template gridCell="actions" let-u>
+      <span class="row-actions">
+      <button type="button" class="btn" *ngIf="canEdit(u)" (click)="editing = u" title="Edit user" aria-label="Edit user">
+       Edit
+      </button>
+      <button type="button" class="btn" *ngIf="teacherOf(u) as t" (click)="assigningTeacherId = t.id" title="Assign programs and batches" aria-label="Assign programs and batches">
+        Assign
+      </button>
+      <button type="button" class="btn" (click)="resetPassword(u)" [disabled]="resettingUserId() === u.id" title="Reset password" aria-label="Reset password">
+        Reset Password
+      </button>
+      </span>
+    </ng-template>
+  </app-data-grid>
+</div>
+
+<app-user-form-modal
+  *ngIf="createOpen || editing"
+  [programs]="programs" [user]="editing"
+  (created)="onUserCreated()" (updated)="onUserUpdated($event)"
+  (closed)="createOpen = false; editing = null"
+></app-user-form-modal>
+
+<app-assign-teacher-modal
+  *ngIf="assigningTeacherId !== null"
+  [teachers]="teachers" [programs]="programs" [teacherId]="assigningTeacherId"
+  (changed)="reload()" (closed)="assigningTeacherId = null"
+></app-assign-teacher-modal>

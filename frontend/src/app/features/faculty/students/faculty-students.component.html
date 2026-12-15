@@ -1,0 +1,90 @@
+<div class="students-page">
+  <div class="students-header">
+    <div>
+      <h1>{{ canManage ? 'Students' : 'My Students' }}</h1>
+      <!-- <p class="muted">{{ canManage ? 'Every student, by program and batch.' : 'All students across your assigned programs and batches.' }}</p> -->
+    </div>
+    <span class="header-actions">
+      <button type="button" class="btn-common" *ngIf="canManage" (click)="bulkOpen = true"><i class="bi bi-upload"></i> Bulk Upload</button>
+      <button type="button" class="btn-common" *ngIf="canManage" (click)="addOpen = true">+ Add Student</button>
+      <button type="button" class="btn-common" (click)="grid.exportExcel()" [disabled]="grid.exporting" title="Download these rows as an Excel file"><i class="bi bi-file-earmark-excel"></i> {{ grid.exporting ? 'Exporting…' : 'Export to Excel' }}</button>
+    </span>
+  </div>
+
+ 
+
+  <p class="success-text" *ngIf="notice()">{{ notice() }}</p>
+
+  <app-data-grid #grid [columns]="columns" [rows]="students" [loading]="loading()" exportName="students" emptyText="No students found for this filter.">
+    <ng-template gridCell="name" let-s>{{ s.first_name }} {{ s.last_name }}</ng-template>
+    <ng-template gridCell="approval_status" let-s>
+      <span class="status-pill" [class]="s.approval_status">{{ statusLabel(s.approval_status) }}</span>
+    </ng-template>
+    <ng-template gridCell="actions" let-s>
+      <span class="row-actions">
+        <button type="button" class="btn" (click)="view(s)" title="View student" aria-label="View student">View</button>
+        <button type="button" class="btn" *ngIf="canManage" (click)="editing = s" title="Edit this student" aria-label="Edit student">Edit</button>
+        <button type="button" class="btn" *ngIf="canResetPassword" (click)="resetPassword(s)" title="Reset this student's password" aria-label="Reset password">Reset password</button>
+      </span>
+    </ng-template>
+  </app-data-grid>
+</div>
+
+<app-add-student-modal
+  *ngIf="editing"
+  [programs]="programs" [student]="editing"
+  (updated)="onStudentUpdated($event)" (closed)="editing = null"
+></app-add-student-modal>
+
+<app-add-student-modal
+  *ngIf="addOpen"
+  [programs]="programs" [initialProgramId]="filterProgramId" [initialBatchId]="filterBatchId"
+  (created)="load()" (closed)="addOpen = false"
+></app-add-student-modal>
+
+<app-bulk-upload-modal
+  *ngIf="bulkOpen" title="Bulk upload students" noun="student" [fields]="bulkFields" [send]="sendBulk"
+  [emailOption]="true" [credentials]="true" [note]="bulkNote"
+  (done)="load()" (closed)="bulkOpen = false"
+></app-bulk-upload-modal>
+
+<!-- Student view popup -->
+<div class="app-modal sv-modal" *ngIf="selected" (click)="closeDetail()" role="dialog" aria-modal="true" aria-labelledby="svTitle">
+  <div class="app-modal-panel sv-panel" (click)="$event.stopPropagation()">
+    <header class="sv-head">
+      <div class="sv-avatar">{{ initials(selected) }}</div>
+      <div class="sv-who">
+        <h2 id="svTitle">{{ selected.first_name }} {{ selected.last_name }}</h2>
+        <div class="sv-meta">
+          <span class="sv-code">{{ selected.student_code || '—' }}</span>
+          <span *ngIf="programName(selected.program_id)">{{ programName(selected.program_id) }}</span>
+          <span *ngIf="batchName(selected.batch_id)">{{ batchName(selected.batch_id) }}</span>
+        </div>
+      </div>
+      <span class="status-pill sv-status" [class]="selected.approval_status">{{ statusLabel(selected.approval_status) }}</span>
+      <button type="button" class="app-modal-close sv-close" (click)="closeDetail()" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="app-modal-body sv-body">
+      <p class="muted" *ngIf="!detail">Loading details&hellip;</p>
+      <app-student-detail [detail]="detail" (viewResume)="viewGeneratedResume($event)" (downloadResume)="downloadGeneratedResume($event)"></app-student-detail>
+    </div>
+
+    <footer class="app-modal-foot">
+      <button type="button" class="btn" (click)="closeDetail()">Close</button>
+    </footer>
+  </div>
+</div>
+
+<app-cv-preview-modal
+  [resume]="cvResume"
+  [studentName]="selected ? selected.first_name + ' ' + selected.last_name : ''"
+  [studentCode]="selected?.student_code ?? ''"
+  [programme]="selected ? programName(selected.program_id) : ''"
+  (closed)="cvResume = null"
+></app-cv-preview-modal>

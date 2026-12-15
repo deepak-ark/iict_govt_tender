@@ -1,0 +1,242 @@
+// Shared styling for admin CRUD screens (Batch Management, Teacher
+// Assignment): the page header, the add/edit form card, the filter row,
+// and the data table. Imported into each component's own SCSS — Angular's
+// view encapsulation means this compiles into each component's styles
+// rather than being a runtime shared stylesheet, which is fine for a file
+// this size.
+@import 'admin-theme.scss';
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  h1 {
+  margin: var(--page-title-margin);
+    color:var(--page-title-color);
+    font-size: var(--page-title);
+    font-weight: var( --page-title-weight) 
+  }
+}
+
+.muted {  font-size: var( --page-sub-title);
+ font-weight: var( --page-sub-title-weight);
+ color:var(--page-sub-title-color);
+  margin: 0; }
+.small { font-size: 0.78rem; }
+.empty-note { color: var(--ap-muted); padding: 1.5rem 0; }
+
+.error-text {
+  color: var(--ap-danger);
+  font-size: 0.85rem;
+  margin: 0.5rem 0 0;
+}
+
+.primary-btn {
+  background: var(--ap-700);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 0.6rem 1.1rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover:not(:disabled) { background: var(--ap-900); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+.secondary-btn {
+  background: #fff;
+  color: var(--ap-ink);
+  border: 1px solid var(--ap-border);
+  border-radius: 10px;
+  padding: 0.6rem 1.1rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+
+  &:hover:not(:disabled) { border-color: var(--ap-600); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+.form-card {
+  background: #fff;
+  border: 1px solid var(--ap-border);
+  border-radius: 15px;
+  padding: 15px;
+  box-shadow: 0 1px 3px rgba(76, 29, 149, 0.06);
+  margin-bottom: 1.5rem;
+
+  h2 {
+    margin: 0 0 1rem;
+    color: var(--ap-700);
+    font-size: 1.1rem;
+    font-weight: 800;
+  }
+}
+
+.fields-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1rem 1.25rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ap-ink);
+
+  &.inline {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  input, select, textarea {
+    border: 1px solid var(--ap-border);
+    border-radius: 10px;
+    padding: 0.5rem 0.7rem;
+    font-size: 0.88rem;
+    font-weight: 400;
+    font-family: inherit;
+
+    &:focus {
+      outline: none;
+      border-color: var(--ap-600);
+      box-shadow: 0 0 0 3px var(--ap-100);
+    }
+
+    &:disabled {
+      background: #f9fafb;
+      color: var(--ap-muted);
+    }
+  }
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.filter-row {
+  margin-bottom: 1rem;
+}
+
+.overflow { overflow-x: auto; }
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid var(--ap-border);
+  border-radius: 2px;
+  overflow: hidden;
+  font-size: 0.86rem;
+
+
+  th, td {
+    text-align: left;
+    padding: 6px 10px;
+    border-bottom: none;
+    white-space: nowrap;
+    font-size: 14px;
+    color: #172b4d;
+    font-weight: 400;
+  }
+
+  th {
+    background: #4699d0;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 10px;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--ap-50); }
+
+  
+}
+ tbody tr:nth-child(odd){
+  background: #78797a1f;
+ }
+  tbody tr:nth-child(even){
+  background: #fff
+ }
+.status-pill {
+display: inline-block;
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    border-radius: 3px;
+    padding: 1px 6px;
+
+  &.active {      background: #d7f2df;   // light green
+  color: #1e7a3c;          }
+  &.inactive { background: #fef3c7; color: #92400e; }
+  &.archived { background: #da7f36;
+    color: #ffffff; }
+}
+.td-with-select-box select{
+  height: 30px;
+  padding: 5px 10px !important;
+}
+.teacher-pill {
+display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    border-radius: 3px;
+    padding: 1px 6px;
+
+  
+  &.unassigned { background: var(--ap-danger-bg); color: var(--ap-danger); }
+}
+
+.actions-cell {
+  display: flex;
+  gap: 0.6rem;
+  white-space: nowrap;
+}
+
+.link-btn {
+  // background: none;
+  // border: none;
+  // color: var(--ap-700);
+  // font-weight: 700;
+  // font-size: 0.82rem;
+  // cursor: pointer;
+  // padding: 0;
+  display: inline-block;
+font-size: 12px;
+font-weight: 500;
+text-transform: uppercase;
+letter-spacing: 0.03em;
+border-radius: 3px;
+padding: 1px 7px;
+
+  // &:hover { text-decoration: underline; }
+  // &.danger { color: var(--ap-danger); }
+
+}
+.link-btn.danger{
+  background: var(--ap-danger-bg); color: var(--ap-danger);
+}
+
+@media (max-width: 800px) {
+  .fields-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,305 @@
+.gr-page {
+  --ink: #172b4d;
+  --muted: #6b778c;
+  --line: #dfe1e6;
+  --brand: #6d28d9;
+  --brand-soft: #f1ebfd;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// ---- hero
+.gr-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 24px;
+  border-radius: 10px;
+  color: #fff;
+  background: linear-gradient(120deg, #4b1fa8 0%, #6d28d9 55%, #2460ef 100%);
+
+  h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  p {
+    margin: 0;
+    max-width: 600px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.88);
+  }
+}
+
+.gr-back {
+  flex: 0 0 auto;
+  background: #fff !important;
+  color: var(--brand) !important;
+  border: 0;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.gr-warn {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #fff7e0;
+  color: #7a4e0a;
+  font-size: 13px;
+}
+
+.gr-error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #fff0f2;
+  color: #c71944;
+  font-size: 13px;
+}
+
+// ---- the two deliverables
+.gr-cards {
+  display: grid;
+  // Single column while the Portfolio Website card is hidden (see the HTML);
+  // switch back to `1fr 1fr` when that card is restored.
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.gr-card {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  transition: box-shadow 0.15s, border-color 0.15s;
+
+  &:hover {
+    border-color: #c4b5f0;
+    box-shadow: 0 4px 16px rgba(76, 29, 149, 0.08);
+  }
+
+  h2 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+}
+
+.gr-step {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.gr-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.gr-points {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: #33415c;
+
+  li::before {
+    content: '✓';
+    margin-right: 8px;
+    font-weight: 700;
+    color: #1e7a3c;
+  }
+}
+
+.gr-cta {
+  margin-top: 16px;
+}
+
+.gr-live {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #eef6ff;
+  border: 1px solid #cfe2ff;
+
+  strong {
+    display: block;
+    font-size: 13px;
+    color: #1e40af;
+  }
+
+  a {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+    line-height: 30px;
+  }
+
+  p {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #1e7a3c;
+  }
+}
+
+.gr-live-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+
+  .btn {
+    text-decoration: none;
+  }
+}
+
+// ---- history
+.gr-history {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 20px 10px;
+
+  h2 {
+    margin: 0;
+    padding: 14px 0 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    border-bottom: 1px solid #f1f2f4;
+
+    span {
+      margin-left: 6px;
+      padding: 1px 8px;
+      border-radius: 10px;
+      background: #f1f2f4;
+      color: var(--muted);
+      font-size: 11px;
+    }
+  }
+}
+
+.gr-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f4f5f7;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.gr-kind {
+  flex: 0 0 82px;
+  text-align: center;
+  padding: 3px 0;
+  border-radius: 4px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+
+  &.web {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+}
+
+.gr-meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+
+  strong {
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+
+  span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+}
+
+.gr-actions {
+  flex: 0 0 186px;
+  display: grid;
+  grid-template-columns: repeat(2, 88px);
+  justify-content: end;
+  gap: 8px;
+
+  .btn-common {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 88px !important;
+    min-width: 88px !important;
+    min-height: 33px;
+    padding-inline: 10px !important;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  >.btn-common:only-child {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 760px) {
+  .gr-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .gr-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .gr-row {
+    flex-wrap: wrap;
+  }
+
+  .gr-actions {
+    flex: 1 1 100%;
+    justify-content: start;
+
+    >.btn-common:only-child {
+      grid-column: 1;
+    }
+  }
+}

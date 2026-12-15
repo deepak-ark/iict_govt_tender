@@ -1,0 +1,64 @@
+@import '../../admin-theme.scss';
+@import '../../admin-crud.scss';
+
+.programs-page {
+  padding: 15px 10px;
+  position: relative;
+}
+
+.programs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 6px;
+
+  h1 {
+    margin: var(--page-title-margin);
+    color: var(--page-title-color);
+    font-size: var(--page-title);
+    font-weight: var(--page-title-weight);
+  }
+}
+
+.page-sub-title {
+  font-size: var(--page-sub-title);
+  font-weight: var(--page-sub-title-weight);
+  color: var(--page-sub-title-color);
+  margin: 0;
+}
+
+.header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.notice-line {
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+
+.program-name {
+  font-weight: 600;
+  color: #1e5fa8;
+  text-decoration: none;
+
+  &:hover {
+    color: #5b21b6;
+    text-decoration: underline;
+  }
+}
+
+@media (max-width: 760px) {
+  .programs-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .header-actions {
+    margin-right: 0;
+  }
+}

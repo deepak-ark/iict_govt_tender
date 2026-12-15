@@ -1,0 +1,283 @@
+:host {
+  display: block;
+}
+
+.dg {
+  background: #fff;
+  border: 1px solid #ddd6f0;
+  border-radius: 4px;
+}
+
+.dg-scroll {
+  overflow: auto; // scrolls both ways (x for wide tables, y for rows)
+  height: var(--dg-max-height, 69dvh); // change this to whatever height you want
+}
+
+.dg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  color: #172b4d;
+
+  th,
+  td {
+    padding: 0 14px;
+    height: 40px;
+    white-space: nowrap;
+  }
+
+  /* header in the logo colours: its deep purple, with the light-blue as an accent line */
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #5c26bc;
+    /* border-bottom doesn't stay attached to sticky cells with border-collapse,
+       so the light-blue accent line is drawn as an inset shadow instead */
+    box-shadow: inset 0 -3px 0 #66aad7;
+    font-weight: 600;
+    color: #fff;
+    font-size: 14px;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid #ece8f6;
+  }
+
+  tbody tr:nth-child(odd) {
+    background: #f6f3fc;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #fff;
+  }
+
+  tbody tr:hover {
+    background: #e9f3fb;
+  }
+}
+
+tbody td {
+  font-size: 12px;
+}
+
+.dg-th {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.dg-th-right {
+  justify-content: flex-end;
+}
+
+.dg-th-center {
+  justify-content: center;
+}
+
+.dg-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  height: auto;
+  font: inherit;
+  font-weight: 500;
+  color: inherit;
+  cursor: default;
+
+  &.dg-sortable {
+    cursor: pointer;
+  }
+
+  &.dg-sortable:hover {
+    color: #cfe6f6;
+  }
+
+  .bi {
+    font-size: 10px;
+  }
+}
+
+.dg-filter-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.26);
+  }
+
+  &.active {
+    background: #fff;
+    border-color: #fff;
+    color: #5c26bc;
+  }
+}
+
+.dg-filter-pop {
+  position: absolute;
+  top: 34px;
+  left: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #d9dde7;
+  border-radius: 6px;
+  box-shadow: 0 10px 24px -8px rgba(23, 43, 77, 0.35);
+  font-weight: 400;
+
+  .dg-filter-input {
+    width: 170px;
+    min-height: 28px !important;
+    padding: 3px 8px !important;
+    font-size: 13px !important;
+  }
+
+  .dg-filter-clear {
+    height: 28px;
+    padding: 0 10px !important;
+    font-size: 12px;
+    border-radius: 3px;
+    border: 1px solid #dfe1e6;
+    background: #fff;
+    color: #42526e;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: .5;
+      cursor: default;
+    }
+  }
+}
+
+.dg-text {
+  display: inline-block;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+.dg-empty {
+  text-align: center !important;
+  color: #5e6c84;
+  height: 64px !important;
+}
+
+/* footer: page size · range · pager */
+.dg-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 4px 14px;
+  border-top: 1px solid #e5e5e5;
+  font-size: 13px;
+  color: #172b4d;
+}
+
+.dg-page-size {
+  width: auto !important;
+  min-width: 130px;
+}
+
+.dg-pager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dg-nav {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: #682dd3;
+  color: #e7e5ea;
+  font-size: 13px;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: #682dd3;
+    color: #e7e5ea;
+  }
+
+  &:disabled {
+    background: #bfafe3;
+    color: #000000;
+    cursor: default;
+  }
+}
+
+.dg-page {
+  padding: 0 4px;
+}
+
+.dg-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 12px;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: #5e6c84;
+}
+
+.dg-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid #1e7a3c;
+  border-radius: 3px;
+  background: #fff;
+  color: #1e7a3c;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: #e8f6ec;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+@media (max-width: 1400px) {
+
+  // ~150% zoom
+  .dg-scroll {
+    height: 58vh
+  }
+}
+
+@media (max-width: 1300px) {
+
+  // ~150% zoom
+  .dg-scroll {
+    height: 53vh
+  }
+}

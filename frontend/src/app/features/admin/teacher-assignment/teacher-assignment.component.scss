@@ -1,0 +1,47 @@
+@import '../admin-crud.scss';
+
+.assignment-page {
+  padding: 15px 10px;
+}
+
+.header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.btn-danger-text {
+  color: #b42318;
+  border-color: #f1c0bb;
+
+  &:hover {
+    background: #fdecea;
+  }
+}
+
+.empty-note {
+  padding: 0 !important;
+}
+
+.page-header {
+  margin-bottom: 6px;
+}
+
+.ftype-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: #e3f5ec;
+  color: #1e7a3c;
+
+  &.guest {
+    background: #fff2c5;
+    color: #a34d0a;
+  }
+}

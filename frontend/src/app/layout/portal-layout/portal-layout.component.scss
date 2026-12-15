@@ -1,0 +1,159 @@
+
+.logout-btn {
+     --border-width: 1.5px;
+    position: relative;
+    padding: 5px 11px;
+    border: none;
+    border-radius: 3px;
+    background: #fff;
+    color: #000000;
+    font-weight: 600;
+    cursor: pointer;
+    z-index: 0;
+    overflow: hidden;
+    font-size: 14px;
+
+  // the gradient "border" sits behind the button as a pseudo-element,
+  // slightly larger, and shows through a transparent gap
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: var(--border-width);
+    border-radius: inherit;
+    background: linear-gradient(
+      90deg,
+      #4b21c4,
+      #5cacdd,
+      #4b21c4
+    );
+    background-size: 300% 100%;
+    background-position: 0% 0%;
+
+    // clip so only the border-thickness ring is visible, not the whole shape
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+
+    z-index: -1;
+    transition: background-position 0.6s ease;
+  }
+
+  &:hover::before {
+    background-position: 100% 0%;
+    animation: border-flow 2s linear infinite;
+  }
+}
+
+@keyframes border-flow {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 300% 0%;
+  }
+}
+
+/* "More" overflow for menus that don't fit in the bar */
+.nav-more { position: relative; display: inline-flex; }
+
+.nav-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: auto;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #697386;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover, &.active { background: #5c26bc; color: #fff; }
+  .bi { font-size: 10px; }
+}
+
+.nav-more-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  min-width: 210px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  box-shadow: 0 12px 28px -10px rgba(23, 43, 77, 0.35);
+
+  a { display: block; text-align: left; padding: 7px 12px; border-radius: 3px; }
+}
+
+
+:host ::ng-deep .portal-nav { position: relative; }
+
+:host ::ng-deep .portal-nav a.active {
+  background: #5c26bc;
+  color: #fff;
+}
+
+:host.grid-page-scroll-lock {
+  display: block;
+  min-height: 0;
+}
+
+:host.grid-page-scroll-lock .content-area {
+  overflow: hidden;
+}
+
+:host.grid-page-scroll-lock .container-fluid {
+  height: 100%;
+  min-height: 0;
+}
+
+.nav-measure {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  gap: 8px;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  :host ::ng-deep .header.portal-header.menu-ready .portal-nav {
+    gap: 6px;
+  }
+
+  :host ::ng-deep .header.portal-header.menu-ready .portal-nav a,
+  .nav-more,
+  .nav-more-btn {
+    width: 100%;
+  }
+
+  .nav-more {
+    display: block;
+  }
+
+  .nav-more-btn {
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 8px 10px;
+    color: #000;
+  }
+
+  .nav-more-menu {
+    position: static;
+    width: 100%;
+    margin-top: 6px;
+    box-shadow: none;
+  }
+}

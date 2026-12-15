@@ -1,0 +1,173 @@
+<div class="faculty-review-page">
+  <header class="faculty-review-head">
+    <div>
+      <h1>Resume Review</h1>
+      <!-- <p>Review submitted student profiles and approve, reject, or request revisions.</p> -->
+    </div>
+  </header>
+
+  <div class="review-toolbar">
+    <div class="tab-row review-tabs">
+      <button type="button" [class.active]="tab === 'all'" (click)="switchTab('all')">All ({{ pending.length +
+        reviewed.length }})</button>
+      <button type="button" [class.active]="tab === 'pending'" (click)="switchTab('pending')">Pending ({{ pending.length
+        }})</button>
+      <button type="button" [class.active]="tab === 'history'" (click)="switchTab('history')">Reviewed ({{
+        reviewed.length
+        }})</button>
+    </div>
+    <span class="header-actions toolbar-actions">
+      <button type="button" class="btn-common" (click)="grid.exportExcel()" [disabled]="grid.exporting"
+        title="Download these rows as an Excel file"><i class="bi bi-file-earmark-excel"></i> {{ grid.exporting ?
+        'Exportingâ€¦' : 'Export to Excel' }}</button>
+    </span>
+  </div>
+
+  <p class="decision-message notice" *ngIf="notice()">{{ notice() }}</p>
+
+  <app-data-grid #grid [columns]="columns" [rows]="rows" [loading]="loading()" [exportName]="exportFile"
+    [emptyText]="emptyMessage">
+    <ng-template gridCell="student_name" let-r>{{ r.student_name || 'Student #' + r.entity_id }}</ng-template>
+    <ng-template gridCell="student_code" let-r>{{ r.student_code || '—' }}</ng-template>
+    <ng-template gridCell="program_name" let-r>{{ r.program_name || '—' }}</ng-template>
+    <ng-template gridCell="batch_name" let-r>{{ r.batch_name || '—' }}</ng-template>
+    <ng-template gridCell="submitted_at" let-r>{{ r.submitted_at | date:'mediumDate' }}</ng-template>
+    <ng-template gridCell="status" let-r><span class="status-pill" [class]="r.status">{{ statusLabel(r.status)
+        }}</span></ng-template>
+    <ng-template gridCell="reviewed_at" let-r>{{ r.reviewed_at ? (r.reviewed_at | date:'mediumDate') : '—'
+      }}</ng-template>
+    <ng-template gridCell="remarks" let-r>{{ r.status === 'approved' ? (r.remarks || 'Completed') : (r.remarks || '—') }}</ng-template>
+    <ng-template gridCell="actions" let-r>
+      <span class="row-actions">
+        <button type="button" class="btn min-65" (click)="select(r)">{{ isPending(r) ? 'Review' : 'View' }}</button>
+      </span>
+    </ng-template>
+  </app-data-grid>
+
+  <!-- Review popup: submission details + approve / request revision / reject -->
+  <div class="app-modal review-modal" *ngIf="selected" (click)="closeReview()">
+    <div class="app-modal-panel wide" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+
+      <!-- Header: who, where, and what state -->
+      <div class="app-modal-head rv-head">
+        <div class="rv-avatar">{{ initials(selected.student_name) }}</div>
+        <div class="rv-who">
+          <h2>{{ selected.student_name || 'Student #' + selected.entity_id }}</h2>
+          <div class="rv-meta">
+            <span class="rv-code">{{ selected.student_code || '—' }}</span>
+            <span *ngIf="selected.program_name">{{ selected.program_name }}</span>
+            <span *ngIf="selected.batch_name">{{ selected.batch_name }}</span>
+            <span>Submitted {{ selected.submitted_at | date:'mediumDate' }}</span>
+          </div>
+        </div>
+        <span class="status-pill rv-status" [class]="selected.status">{{ statusLabel(selected.status) }}</span>
+        <button type="button" class="app-modal-close" (click)="closeReview()" aria-label="Close">×</button>
+      </div>
+
+      <div class="app-modal-body rv-body">
+        <p class="muted" *ngIf="!detail">Loading submission…</p>
+
+        <app-student-detail [detail]="detail" (viewResume)="viewGeneratedResume($event)"
+          (downloadResume)="downloadGeneratedResume($event)"></app-student-detail>
+
+        <!-- Earlier decisions -->
+        <section class="rv-section rv-grey" *ngIf="history.length && !isPending(selected)">
+          <header>
+            <h3>Review History</h3><span class="rv-count">{{ history.length }}</span>
+          </header>
+          <ol class="rv-timeline">
+            <li *ngFor="let h of history">
+              <span class="status-pill" [class]="h.to_status">{{ statusLabel(h.to_status) }}</span>
+              <span class="rv-date">{{ h.created_at | date:'MMM d, y, h:mm a':'Asia/Kolkata' }}</span>
+              <p class="rv-text" *ngIf="h.comments">{{ h.comments }}</p>
+            </li>
+          </ol>
+        </section>
+
+        <!-- The decision -->
+        <section class="rv-section rv-decision" *ngIf="isPending(selected)">
+          <header>
+            <h3>Faculty Verification &amp; Decision</h3><span class="required-tag">Required sign-off</span>
+          </header>
+          <label for="remarks">Remarks / revision notes <span class="muted">— required to reject or request
+              changes</span></label>
+          <textarea id="remarks" rows="3" [(ngModel)]="comments" name="comments"
+            placeholder="Add specific feedback or revision guidelines…"></textarea>
+
+          <div class="rv-email-option">
+            <label class="rv-checkbox-label" for="sendEmailCheckbox">
+              <input type="checkbox" id="sendEmailCheckbox" [(ngModel)]="sendEmailOnApprove" name="sendEmailOnApprove">
+              <span class="chk-text">
+                <i class="bi bi-envelope-paper"></i>
+                <strong>Auto-generate &amp; email approved resume PDF to student</strong>
+                <small class="chk-hint">The latest verified ATS resume PDF will be auto-generated and sent as an email
+                  attachment upon approval.</small>
+              </span>
+            </label>
+          </div>
+
+          <p class="decision-message" *ngIf="message()">{{ message() }}</p>
+          <p class="local-note">The student receives a notification as soon as you decide.</p>
+        </section>
+
+        <!-- Email action for approved submissions -->
+        <section class="rv-section rv-email-actions" *ngIf="!isPending(selected) && selected.status === 'approved'">
+          <header>
+            <h3><i class="bi bi-envelope-check"></i> Student Resume Email</h3>
+          </header>
+          <div class="rv-email-panel">
+            <p class="rv-text">
+              The verified ATS resume PDF can be emailed directly to the student's registered address at any time.
+            </p>
+            <div class="rv-email-btn-wrap">
+              <button type="button" class="btn-common email-send-btn" (click)="resendResumeEmail()"
+                [disabled]="sendingEmail()">
+                <i class="bi bi-send"></i> {{ sendingEmail() ? 'Generating &amp; Sending…' : 'Send Approved Resume
+                Email' }}
+              </button>
+            </div>
+            <p class="decision-message" *ngIf="message()">{{ message() }}</p>
+          </div>
+        </section>
+
+        <section class="rv-section rv-email-actions"
+          *ngIf="!isPending(selected) && (selected.status === 'rejected' || selected.status === 'changes_requested')">
+          <header>
+            <h3><i class="bi bi-envelope-exclamation"></i> Resubmit Notification Email</h3>
+          </header>
+          <div class="rv-email-panel">
+            <p class="rv-text">
+              An informative resubmit email (without attachment) with your review remarks can be re-sent to the student.
+            </p>
+            <div class="rv-email-btn-wrap">
+              <button type="button" class="btn-common email-send-btn resubmit-mail-btn" (click)="resendResumeEmail()"
+                [disabled]="sendingEmail()">
+                <i class="bi bi-send"></i> {{ sendingEmail() ? 'Sending…' : 'Resend Resubmit Notification Email' }}
+              </button>
+            </div>
+            <p class="decision-message" *ngIf="message()">{{ message() }}</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="app-modal-foot rv-foot" *ngIf="isPending(selected)">
+        <button class="btn" type="button" (click)="closeReview()" [disabled]="deciding()">Cancel</button>
+        <span class="rv-spacer"></span>
+        <button class="revi-button btn-common" type="button" (click)="decide('changes_requested')"
+          [disabled]="deciding()">Request Revision</button>
+        <button class="reje-button btn-common" type="button" (click)="decide('rejected')"
+          [disabled]="deciding()">Reject</button>
+        <button class="appr-button btn-common" type="button" (click)="decide('approved')"
+          [disabled]="deciding()">Approve</button>
+      </div>
+      <div class="app-modal-foot" *ngIf="!isPending(selected)">
+        <button class="btn" type="button" (click)="closeReview()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <app-cv-preview-modal [resume]="cvResume" [studentName]="selected?.student_name ?? ''"
+    [studentCode]="selected?.student_code ?? ''" [programme]="selected?.program_name ?? ''"
+    (closed)="closePdfPreview()"></app-cv-preview-modal>
+
+</div>

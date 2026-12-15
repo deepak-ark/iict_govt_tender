@@ -1,0 +1,119 @@
+@import '../../admin-theme.scss';
+
+.point-section {
+  padding: 0;
+  border-bottom: 1px solid var(--ap-border);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+h3 {
+margin: var(--page-title-margin);
+    color:var(--page-title-color);
+    font-size: var(--page-title);
+    font-weight: var( --page-title-weight) 
+}
+
+.point-list {
+  // list-style: none;
+  // margin: 0 0 0.75rem;
+  // padding: 0;
+  // display: flex;
+  // flex-direction: column;
+  // gap: 0.4rem;
+  list-style: none;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    display: flex;
+    flex-direction: row;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
+.point-list li {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    background: #5c26bc2e;
+    border: 1px solid #6d28d9;
+    border-radius: 4px;
+    padding: 5px 10px;
+    font-size: 12px;
+    color: #000000;
+    font-weight: 500;
+
+  span {
+    flex: 1;
+  }
+}
+
+.point-remove {
+  border: none;
+  background: none;
+  color: var(--ap-danger);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.15rem;
+
+  &:hover {
+    background: var(--ap-danger-bg);
+    border-radius: 6px;
+  }
+}
+
+.point-empty {
+  color: var(--ap-muted);
+  font-size: 0.85rem;
+  margin: 0 0 0.75rem;
+}
+
+.point-add-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.point-input {
+  flex: 1;
+  // border: 1px solid var(--ap-border);
+  // border-radius: 9px;
+  // padding: 0.5rem 0.75rem;
+  // font-size: 0.9rem;
+
+  &:focus {
+    outline: none;
+    border-color: var(--ap-600);
+    box-shadow: 0 0 0 3px var(--ap-100);
+  }
+}
+
+.point-add-btn {
+  border: none;
+  background: var(--ap-700);
+  color: #fff;
+  border-radius: 9px;
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover:not(:disabled) {
+    background: var(--ap-900);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.point-section h3{
+   margin: 0 0 0.25rem;
+    color: var(--ap-700);
+    font-size: 1.1rem;
+    font-weight: 800;
+}

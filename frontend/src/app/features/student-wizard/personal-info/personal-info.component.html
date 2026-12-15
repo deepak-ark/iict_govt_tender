@@ -1,0 +1,120 @@
+<ng-container *ngIf="profile">
+    <form class="panel personal card">
+      <h1>Personal Information</h1>
+      <div class="fields row gy-3">
+        <label class="field col-12 col-md-4" for="first">
+          <span class="form-label">First Name <span class="required">*</span></span>
+          <input class="form-control" id="first" name="first" type="text" [(ngModel)]="profile.first_name" required />
+        </label>
+        <label class="field col-12 col-md-4" for="last">
+          <span class="form-label">Last Name <span class="required">*</span></span>
+          <input class="form-control" id="last" name="last" type="text" [(ngModel)]="profile.last_name" required />
+        </label>
+        <label class="field col-12 col-md-4" for="studentId">
+          <span class="form-label">Student ID / Enrollment No. <span class="required">*</span></span>
+          <input class="form-control" id="studentId" name="studentId" type="text" [(ngModel)]="profile.student_code" readonly title="Your Student ID was assigned by the institute" />
+        </label>
+        <label class="field col-12" for="programme">
+          <span class="form-label">Programme Name</span>
+          <input class="form-control" id="programme" name="programme" type="text" readonly
+            [value]="currentProgramLabel" title="Your programme was assigned by the institute" />
+        </label>
+        <label class="field col-12 col-md-6" for="batch">
+          <span class="form-label">Batch Number</span>
+          <input class="form-control" id="batch" name="batch" type="text" readonly
+            [value]="currentBatch?.code || ''" title="Your batch was assigned by the institute" />
+        </label>
+        <label class="field col-12 col-md-6" for="batchYear">
+          <span class="form-label">Batch Year</span>
+          <input class="form-control" id="batchYear" name="batchYear" type="text" readonly
+            [value]="currentBatch?.year ?? ''" title="Your batch year was assigned by the institute" />
+        </label>
+        <div class="field col-12 col-md-6">
+          <span class="form-label">Year of Passing</span>
+          <div class="d-flex gap-2">
+            <select class="form-select" id="passingMonth" name="passingMonth" aria-label="Month of passing" [(ngModel)]="profile.passing_month">
+              <option [ngValue]="null">Month</option>
+              <option *ngFor="let m of months; let i = index" [ngValue]="i + 1">{{ m }}</option>
+            </select>
+            <select class="form-select passing-year" id="passingYear" name="passingYear" aria-label="Year of passing" [(ngModel)]="profile.year_of_passing">
+              <option [ngValue]="null">Year</option>
+              <option *ngFor="let y of passingYears" [ngValue]="y">{{ y }}</option>
+            </select>
+          </div>
+        </div>
+        <label class="field col-12 col-md-6" for="gender">
+          <span class="form-label">Gender</span>
+          <select class="form-select" id="gender" name="gender" [(ngModel)]="profile.gender">
+            <option [ngValue]="null">&mdash; Select &mdash;</option>
+            <option value="female">Female</option>
+            <option value="male">Male</option>
+            <option value="non_binary">Non-binary</option>
+            <option value="undisclosed">Prefer not to say</option>
+          </select>
+        </label>
+        <label class="field col-12 col-md-4" for="country">
+          <span class="form-label">Country</span>
+          <select class="form-select" id="country" name="country" [(ngModel)]="profile.country" (ngModelChange)="onCountryChange()">
+            <option *ngFor="let c of countries" [value]="c">{{ countryLabel(c) }}</option>
+          </select>
+        </label>
+        <label class="field col-12 col-md-4" for="state">
+          <span class="form-label">State</span>
+          <select
+            *ngIf="stateIsDropdown" class="form-select" id="state" name="state"
+            [(ngModel)]="profile.state" (ngModelChange)="onStateChange()"
+          >
+            <option [ngValue]="null">&mdash; Select &mdash;</option>
+            <option *ngFor="let s of availableStates" [value]="s">{{ s }}</option>
+          </select>
+          <input
+            *ngIf="!stateIsDropdown" class="form-control" id="state" name="state"
+            type="text" [(ngModel)]="profile.state" placeholder="State / Province"
+          />
+        </label>
+        <label class="field col-12 col-md-4" for="city">
+          <span class="form-label">Current City</span>
+          <select
+            *ngIf="stateIsDropdown" class="form-select" id="city" name="city"
+            [(ngModel)]="profile.city" [disabled]="!profile.state"
+          >
+            <option [ngValue]="null">{{ profile.state ? '— Select —' : 'Select a state first' }}</option>
+            <option *ngFor="let c of availableCities" [value]="c">{{ c }}</option>
+          </select>
+          <input
+            *ngIf="!stateIsDropdown" class="form-control" id="city" name="city"
+            type="text" [(ngModel)]="profile.city" placeholder="City"
+          />
+        </label>
+        <div class="field col-12">
+          <span class="form-label">Profile photo</span>
+          <div class="photo-row">
+            <div class="photo-preview" [class.empty]="!photoUrl">
+              <img *ngIf="photoUrl" [src]="photoUrl" alt="Profile photo" />
+              <span *ngIf="!photoUrl">No photo yet</span>
+            </div>
+            <div>
+              <label class="btn-common" [class.disabled]="uploadingPhoto() || profile.approval_status === 'approved'">
+                {{ uploadingPhoto() ? 'Uploading…' : (photoUrl ? 'Change photo' : 'Upload photo') }}
+                <input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden
+                  (change)="onPhotoSelected($event)"
+                  [disabled]="uploadingPhoto() || profile.approval_status === 'approved'" />
+              </label>
+              <p class="muted small mb-0">JPG or PNG, up to 5 MB. Shown at the top left of your ATS resume.</p>
+              <p class="error-text mb-0" *ngIf="photoError()">{{ photoError() }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <p class="error-text" *ngIf="error()">{{ error() }}</p>
+
+    <div class="actions d-flex flex-wrap gap-2">
+      <button class="btn" type="button" (click)="save()" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : (saved() ? 'Saved ✓' : 'Save Draft') }}
+      </button>
+      <button class="primary btn btn-primary" type="button" (click)="next()" [disabled]="saving()">Next &rarr;</button>
+    </div>
+  
+</ng-container>
