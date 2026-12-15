@@ -22,6 +22,11 @@ _cached_graph_token: str | None = None
 last_error: str = ""
 
 
+def _addresses(to: str) -> list[str]:
+    """`to` may be one address or several separated by commas."""
+    return [a.strip() for a in (to or "").split(",") if a.strip()]
+
+
 def _remember(message: str) -> bool:
     global last_error
     last_error = message[:280]
@@ -30,7 +35,7 @@ _cached_graph_token_expires_at = 0.0
 
 
 def _send_via_mandrill(*, to: str, subject: str, body: str, html_body: str | None = None, inline_images: dict[str, bytes] | None = None,
-    attachments: list[tuple[str, bytes, str]] | None = None, reply_to: str | None = None) -> bool:
+    attachments: list[tuple[str, bytes, str]] | None = None, reply_to: str | None = None, cc: list[str] | None = None) -> bool:
     if not settings.MANDRILL_API_KEY or not settings.NOTIFY_FROM_EMAIL:
         logger.bind(to=to, subject=subject).warning("email_not_sent (Mandrill not configured)")
         return _remember("Mandrill is not configured.")
@@ -51,7 +56,8 @@ def _send_via_mandrill(*, to: str, subject: str, body: str, html_body: str | Non
                     **({"headers": {"Reply-To": reply_to}} if reply_to else {}),
                     "from_email": settings.NOTIFY_FROM_EMAIL,
                     "from_name": settings.NOTIFY_FROM_NAME,
-                    "to": [{"email": to, "type": "to"}],
+                    "to": [{"email": a, "type": "to"} for a in _addresses(to)] + [{"email": c, "type": "cc"} for c in (cc or [])],
+                    "preserve_recipients": True,
                 },
                 "async": False,
             },
@@ -108,7 +114,7 @@ def _get_graph_token() -> str | None:
 
 
 def _send_via_azure(*, to: str, subject: str, body: str, html_body: str | None = None, inline_images: dict[str, bytes] | None = None,
-    attachments: list[tuple[str, bytes, str]] | None = None, reply_to: str | None = None) -> bool:
+    attachments: list[tuple[str, bytes, str]] | None = None, reply_to: str | None = None, cc: list[str] | None = None) -> bool:
     if not _graph_configured():
         logger.bind(to=to, subject=subject).warning("email_not_sent (Azure Graph not configured)")
         return _remember("Microsoft Graph is not configured.")
@@ -125,7 +131,8 @@ def _send_via_azure(*, to: str, subject: str, body: str, html_body: str | None =
                 "message": {
                     "subject": subject,
                     "body": {"contentType": "HTML" if html_body else "Text", "content": html_body or body},
-                    "toRecipients": [{"emailAddress": {"address": to}}],
+                    "toRecipients": [{"emailAddress": {"address": a}} for a in _addresses(to)],
+                    **({"ccRecipients": [{"emailAddress": {"address": c}} for c in cc]} if cc else {}),
                     **({"replyTo": [{"emailAddress": {"address": reply_to}}]} if reply_to else {}),
                     **({"attachments": [
                         *([{
@@ -158,16 +165,16 @@ def _ses_configured() -> bool:
     )
 
 
-def _ses_source() -> str:
+def _ses_source(from_email: str | None = None) -> str:
     name = (settings.NOTIFY_FROM_NAME or "").strip()
-    email = settings.NOTIFY_FROM_EMAIL.strip()
+    email = (from_email or settings.NOTIFY_FROM_EMAIL).strip()
     if not name:
         return email
     return f"{name} <{email}>"
 
 
 def _send_via_ses(*, to: str, subject: str, body: str, html_body: str | None = None, inline_images: dict[str, bytes] | None = None,
-    attachments: list[tuple[str, bytes, str]] | None = None, reply_to: str | None = None) -> bool:
+    attachments: list[tuple[str, bytes, str]] | None = None, reply_to: str | None = None, from_email: str | None = None, cc: list[str] | None = None) -> bool:
     if not _ses_configured():
         logger.bind(to=to, subject=subject).warning("email_not_sent (AWS SES not configured)")
         return _remember("AWS SES is not configured.")
@@ -181,8 +188,10 @@ def _send_via_ses(*, to: str, subject: str, body: str, html_body: str | None = N
         client_kwargs["aws_session_token"] = settings.AWS_SESSION_TOKEN
 
     raw = EmailMessage()
-    raw["From"] = _ses_source()
+    raw["From"] = _ses_source(from_email)
     raw["To"] = to
+    if cc:
+        raw["Cc"] = ", ".join(cc)
     raw["Subject"] = subject
     if reply_to:
         raw["Reply-To"] = reply_to
@@ -200,8 +209,8 @@ def _send_via_ses(*, to: str, subject: str, body: str, html_body: str | None = N
 
     # SMTP credentials created in the SES console allow ses:SendRawEmail only.
     message = {
-        "Source": settings.NOTIFY_FROM_EMAIL.strip(),
-        "Destinations": [to],
+        "Source": (from_email or settings.NOTIFY_FROM_EMAIL).strip(),
+        "Destinations": [*_addresses(to), *(cc or [])],
         "RawMessage": {"Data": raw.as_bytes()},
     }
     if settings.AWS_SES_CONFIGURATION_SET:
@@ -216,15 +225,17 @@ def _send_via_ses(*, to: str, subject: str, body: str, html_body: str | None = N
 
 
 def send_email(*, to: str, subject: str, body: str, html_body: str | None = None, inline_images: dict[str, bytes] | None = None,
-    attachments: list[tuple[str, bytes, str]] | None = None, reply_to: str | None = None) -> bool:
-    """Send using the provider selected by EMAIL_PROVIDER."""
+    attachments: list[tuple[str, bytes, str]] | None = None, reply_to: str | None = None, from_email: str | None = None, cc: list[str] | None = None) -> bool:
+    """Send using the provider selected by EMAIL_PROVIDER. `from_email` overrides the SES sender (other providers ignore it).
+    `to` may hold several addresses separated by commas; `cc` adds Cc recipients."""
     provider = settings.EMAIL_PROVIDER.strip().lower()
     if provider in {"ses", "aws", "aws_ses", "aws-ses"}:
-        return _send_via_ses(to=to, subject=subject, body=body, html_body=html_body, inline_images=inline_images, attachments=attachments, reply_to=reply_to)
+        return _send_via_ses(to=to, subject=subject, body=body, html_body=html_body, inline_images=inline_images, attachments=attachments,
+                             reply_to=reply_to, from_email=from_email, cc=cc)
     if provider == "mandrill":
-        return _send_via_mandrill(to=to, subject=subject, body=body, html_body=html_body, inline_images=inline_images, attachments=attachments, reply_to=reply_to)
+        return _send_via_mandrill(to=to, subject=subject, body=body, html_body=html_body, inline_images=inline_images, attachments=attachments, reply_to=reply_to, cc=cc)
     if provider in {"azure", "graph", "microsoft_graph"}:
-        return _send_via_azure(to=to, subject=subject, body=body, html_body=html_body, inline_images=inline_images, attachments=attachments, reply_to=reply_to)
+        return _send_via_azure(to=to, subject=subject, body=body, html_body=html_body, inline_images=inline_images, attachments=attachments, reply_to=reply_to, cc=cc)
     logger.bind(to=to, subject=subject).error("email_not_sent (unsupported provider: {})", provider)
     return _remember(f"Unsupported e-mail provider '{provider}'.")
 

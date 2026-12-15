@@ -97,15 +97,65 @@
         </div> -->
       </section>
 
+      <!-- e-mail recipients of every tender listing + recent searches -->
+      <section class="jf-tender-tools">
+        <div class="jf-tender-tools-row">
+          <div class="jf-recent" *ngIf="recentTenderRuns.length">
+            <span class="jf-targets-label">Recent searches</span>
+            <button type="button" class="jf-chip" *ngFor="let r of recentTenderRuns" [class.on]="tenderRun?.id === r.id"
+              (click)="openTenderRun(r)" [title]="r.started_at | date: 'd MMM, h:mm a'">
+              {{ r.keyword }} <i *ngIf="r.status !== 'running'">{{ r.counts.high }}/{{ r.counts.medium }}/{{ r.counts.low }}</i>
+              <i *ngIf="r.status === 'running'">…</i>
+            </button>
+          </div>
+          <button type="button" class="jf-text-btn" (click)="showRecipients = !showRecipients">
+            <i class="ico ico-mail"></i> E-mail recipients ({{ activeToRecipients }} To, {{ activeRecipients - activeToRecipients }} CC)
+          </button>
+        </div>
+
+        <div class="jf-recipients" *ngIf="showRecipients">
+          <p class="jf-hint">Every tender search result is saved and e-mailed as one message: “To” addresses in To,
+            “CC” addresses in Cc. Paused addresses get nothing.</p>
+          <p class="jf-hint warn" *ngIf="recipients.length && !activeToRecipients"><i class="ico ico-info"></i> No active
+            “To” recipient: listings will not be e-mailed until at least one address is set to To.</p>
+          <ul class="jf-recipient-list" *ngIf="recipients.length">
+            <li *ngFor="let r of recipients" [class.off]="!r.is_active">
+              <span><span class="jf-sendas" [class.cc]="r.send_as === 'cc'">{{ r.send_as === 'cc' ? 'CC' : 'To' }}</span>
+                <strong>{{ r.email }}</strong><small *ngIf="r.name"> · {{ r.name }}</small></span>
+              <span class="jf-recipient-actions">
+                <button type="button" class="jf-text-btn" (click)="toggleSendAs(r)">{{ r.send_as === 'cc' ? 'Move to To' :
+                  'Move to CC' }}</button>
+                <button type="button" class="jf-text-btn" (click)="toggleRecipient(r)">{{ r.is_active ? 'Pause' : 'Resume'
+                  }}</button>
+                <button type="button" class="jf-text-btn danger" (click)="removeRecipient(r)">Remove</button>
+              </span>
+            </li>
+          </ul>
+          <p class="jf-hint warn" *ngIf="!recipients.length"><i class="ico ico-info"></i> No recipients yet, so tender
+            listings are only saved, not e-mailed.</p>
+          <form class="jf-recipient-form" (ngSubmit)="addRecipient()">
+            <input type="email" [(ngModel)]="recipientEmail" name="recipientEmail" placeholder="name@example.com" required />
+            <input type="text" [(ngModel)]="recipientName" name="recipientName" placeholder="Name (optional)" />
+            <select [(ngModel)]="recipientSendAs" name="recipientSendAs" aria-label="Send as">
+              <option value="to">To</option>
+              <option value="cc">CC</option>
+            </select>
+            <button type="submit" class="jf-btn sm" [disabled]="savingRecipient()">{{ savingRecipient() ? 'Adding…' :
+              'Add' }}</button>
+          </form>
+          <p class="jf-hint warn" *ngIf="recipientError()"><i class="ico ico-info"></i> {{ recipientError() }}</p>
+        </div>
+      </section>
+
       <!-- nothing searched yet -->
       <div class="jf-empty" *ngIf="!tenderQuery && !tenderError()">
         <span class="jf-empty-icon"><i class="ico ico-briefcase"></i></span>
         <strong>No tender available</strong>
-        <p>Type a keyword in “Search openings” (e.g. smart classroom, ICT lab, robotics lab) and press Enter to find
-          education tenders.</p>
+        <p>Type a keyword in “Search tenders” (e.g. smart classroom, ICT lab, robotics lab) and press Enter. Claude AI,
+          OpenAI and web search look for education tenders; duplicates are removed and results are grouped by potential.</p>
       </div>
 
-      <!-- education tenders found on the internet for the search keyword -->
+      <!-- education tenders found for the search keyword -->
       <section class="jf-tenders" *ngIf="tenderQuery || tenderError()">
         <div class="jf-results-head jf-tenders-head">
           <h2>
@@ -117,15 +167,48 @@
           <button type="button" class="jf-text-btn" (click)="clearTenders()">Clear</button>
         </div>
 
+        <!-- progress / outcome of each source -->
+        <ul class="jf-sources" *ngIf="tenderRun">
+          <li *ngFor="let src of tenderRun.sources" [attr.data-status]="src.status"
+            [class.active]="searchingTenders() && tenderRun.stage === src.code" [title]="src.error || ''">
+            <span class="jf-spinner sm" *ngIf="searchingTenders() && tenderRun.stage === src.code"></span>
+            <i class="ico ico-check" *ngIf="src.status === 'ok'"></i>
+            <i class="ico ico-x" *ngIf="src.status === 'failed'"></i>
+            {{ src.label }}
+            <small *ngIf="src.status === 'ok'">{{ src.count }} found</small>
+            <small *ngIf="src.status === 'failed'">unavailable</small>
+          </li>
+          <li *ngIf="!searchingTenders() && tenderRun.duplicates_removed" data-status="ok">
+            <small>{{ tenderRun.duplicates_removed }} duplicate{{ tenderRun.duplicates_removed === 1 ? '' : 's' }}
+              removed</small>
+          </li>
+        </ul>
+
         <p class="jf-hint warn" *ngIf="tenderError()"><i class="ico ico-info"></i> {{ tenderError() }}</p>
 
         <div class="jf-state loading" *ngIf="searchingTenders()">
           <span class="jf-spinner"></span>
           <div>
-            <strong>AI is searching the internet for education tenders…</strong>
-            <p>It checks tender portals and government sites and reads the results. This usually takes 20–60 seconds.
-            </p>
+            <strong>{{ stageLabels[tenderRun?.stage || 'claude'] }}</strong>
+            <p>Claude AI, then OpenAI, then web search look for tenders. Duplicates are then removed and each tender is
+              graded. This usually takes 1–3 minutes; you can leave this page and open it later from Recent searches.</p>
           </div>
+        </div>
+
+        <!-- e-mail outcome -->
+        <div class="jf-mail-status" *ngIf="!searchingTenders() && tenderRun && tenderRun.status !== 'failed'"
+          [attr.data-status]="tenderRun.email.status">
+          <i class="ico ico-mail"></i>
+          <span *ngIf="tenderRun.email.status === 'sent'">Listing saved and e-mailed to {{ tenderRun.email.sent }}
+            recipient{{ tenderRun.email.sent === 1 ? '' : 's' }}.</span>
+          <span *ngIf="tenderRun.email.status === 'partial'">Listing saved; e-mailed to {{ tenderRun.email.sent }}
+            recipient(s), some failed: {{ tenderRun.email.error }}</span>
+          <span *ngIf="tenderRun.email.status === 'failed'">Listing saved, but the e-mail failed: {{ tenderRun.email.error
+            }}</span>
+          <span *ngIf="tenderRun.email.status === 'skipped'">Listing saved. {{ tenderRun.email.error }}</span>
+          <span *ngIf="tenderRun.email.status === 'pending'">Listing saved.</span>
+          <button type="button" class="jf-text-btn" *ngIf="tenders.length" (click)="resendTenderEmail()"
+            [disabled]="resendingTenderEmail()">{{ resendingTenderEmail() ? 'Sending…' : 'E-mail again' }}</button>
         </div>
 
         <div class="jf-empty" *ngIf="!searchingTenders() && tenderQuery && !tenders.length && !tenderError()">
@@ -135,37 +218,46 @@
         </div>
 
         <ng-container *ngIf="!searchingTenders()">
-          <article class="jf-card jf-tender" *ngFor="let t of tenders">
-            <div class="jf-card-main">
-              <header class="jf-card-head">
-                <h3><a [href]="t.url" target="_blank" rel="noopener noreferrer">{{ t.title }}</a></h3>
-                <span class="jf-badge live" *ngIf="t.status === 'open'">Open</span>
-                <span class="jf-badge shared" *ngIf="t.status === 'closed'">Closed</span>
-                <span class="jf-badge live" *ngIf="t.tender_site">Tender portal</span>
-                <span class="jf-badge shared" *ngIf="t.kind === 'news'">News</span>
-                <span class="jf-badge ai" *ngIf="t.education_match">Education</span>
-                <div class="jf-card-actions">
-                  <a class="jf-btn sm" [href]="t.url" target="_blank" rel="noopener noreferrer">Open <i
-                      class="ico ico-external"></i></a>
+          <section class="jf-potential" *ngFor="let g of tenderGroups" [attr.data-potential]="g.potential">
+            <h3 class="jf-potential-head">
+              <span class="jf-potential-dot"></span>{{ potentialLabels[g.potential] }}
+              <span class="jf-count">{{ g.tenders.length }}</span>
+            </h3>
+            <article class="jf-card jf-tender" *ngFor="let t of g.tenders">
+              <div class="jf-card-main">
+                <header class="jf-card-head">
+                  <h3><a [href]="t.url" target="_blank" rel="noopener noreferrer">{{ t.title }}</a></h3>
+                  <span class="jf-badge live" *ngIf="t.status === 'open'">Open</span>
+                  <span class="jf-badge shared" *ngIf="t.status === 'closed'">Closed</span>
+                  <span class="jf-badge live" *ngIf="t.tender_site">Tender portal</span>
+                  <span class="jf-badge shared" *ngIf="t.kind === 'news'">News</span>
+                  <div class="jf-card-actions">
+                    <a class="jf-btn sm" [href]="t.url" target="_blank" rel="noopener noreferrer">Open <i
+                        class="ico ico-external"></i></a>
+                  </div>
+                </header>
+                <ul class="jf-meta-list">
+                  <li *ngIf="t.organization"><i class="ico ico-briefcase"></i>{{ t.organization }}</li>
+                  <li *ngIf="t.location"><i class="ico ico-pin"></i>{{ t.location }}</li>
+                  <li *ngIf="t.closing_date" class="strong"><i class="ico ico-clock"></i>Closes {{ t.closing_date | date:
+                    'd MMM y' }}</li>
+                  <li *ngIf="t.value" class="strong">{{ t.value }}</li>
+                  <li *ngIf="t.reference_no">Ref: {{ t.reference_no }}</li>
+                  <li *ngIf="t.published_at"><i class="ico ico-calendar"></i>Published {{ t.published_at | date: 'd MMM y'
+                    }}</li>
+                  <li><i class="ico ico-globe"></i>{{ t.source }}</li>
+                </ul>
+                <p class="jf-desc" *ngIf="t.snippet">{{ t.snippet }}</p>
+                <p class="jf-potential-reason" *ngIf="t.potential_reason"><i class="ico ico-sparkle"></i> {{
+                  t.potential_reason }}</p>
+                <div class="jf-found-by" *ngIf="t.found_by?.length">
+                  Found by <span class="jf-badge ai" *ngFor="let s of t.found_by">{{ sourceLabels[s] || s }}</span>
                 </div>
-              </header>
-              <ul class="jf-meta-list">
-                <li *ngIf="t.organization"><i class="ico ico-briefcase"></i>{{ t.organization }}</li>
-                <li *ngIf="t.location"><i class="ico ico-pin"></i>{{ t.location }}</li>
-                <li *ngIf="t.closing_date" class="strong"><i class="ico ico-clock"></i>Closes {{ t.closing_date | date:
-                  'd MMM y' }}</li>
-                <li *ngIf="t.value" class="strong">{{ t.value }}</li>
-                <li *ngIf="t.reference_no">Ref: {{ t.reference_no }}</li>
-                <li *ngIf="t.published_at"><i class="ico ico-calendar"></i>Published {{ t.published_at | date: 'd MMM y'
-                  }}</li>
-                <li><i class="ico ico-globe"></i>{{ t.source }}</li>
-              </ul>
-              <p class="jf-desc" *ngIf="t.snippet">{{ t.snippet }}</p>
-            </div>
-          </article>
+              </div>
+            </article>
+          </section>
           <p class="jf-tenders-note" *ngIf="tenders.length">Found and summarised by AI from public web search. Always
-            check the
-            closing date and eligibility on the official tender document.</p>
+            check the closing date and eligibility on the official tender document.</p>
         </ng-container>
       </section>
 

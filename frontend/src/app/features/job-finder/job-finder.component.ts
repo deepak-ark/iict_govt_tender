@@ -4,7 +4,7 @@ import { IST_TIME_ZONE } from '../../core/utils/ist';
 import { FormsModule } from '@angular/forms';
 import {
   EligibleStudent, EmployerDetails, EmployerInfo, FinderConfig, FinderOpening, FinderProgram, FinderRun, JobFinderService, Submission, SubmissionStudent,
-  TenderResult,
+  TenderPotential, TenderRecipient, TenderResult, TenderRun, TenderSendAs,
 } from '../../core/services/job-finder.service';
 
 type Tab = 'find' | 'submissions';
@@ -43,12 +43,35 @@ export class JobFinderComponent implements OnInit, OnDestroy {
   runs: FinderRun[] = [];
   private poll?: ReturnType<typeof setInterval>;
 
-  // ---- education tenders searched on the internet (keyword typed in "Search openings")
+  // ---- education tenders: Claude AI -> OpenAI -> web search, de-duplicated, graded by potential, stored and e-mailed
   tenders: TenderResult[] = [];
   tenderQuery = '';
   searchingTenders = signal(false);
   tenderError = signal<string | null>(null);
   private tenderSeq = 0;
+  tenderRun: TenderRun | null = null;
+  tenderGroups: { potential: TenderPotential; tenders: TenderResult[] }[] = [];
+  recentTenderRuns: TenderRun[] = [];
+  private tenderPoll?: ReturnType<typeof setTimeout>;
+  readonly potentialLabels: Record<TenderPotential, string> = {
+    high: 'High potential', medium: 'Medium potential', low: 'Low potential',
+  };
+  readonly sourceLabels: Record<string, string> = { claude: 'Claude AI', openai: 'OpenAI', web: 'Web search' };
+  readonly stageLabels: Record<string, string> = {
+    claude: 'Claude AI is searching the web…', openai: 'OpenAI is searching the web…', web: 'Running web search…',
+    dedupe: 'Removing duplicates…', categorise: 'Grading tenders by potential…', email: 'Saving and e-mailing the listing…',
+    done: 'Done',
+  };
+
+  // ---- who receives every tender listing by e-mail
+  recipients: TenderRecipient[] = [];
+  showRecipients = false;
+  recipientEmail = '';
+  recipientName = '';
+  recipientSendAs: TenderSendAs = 'to';
+  recipientError = signal<string | null>(null);
+  savingRecipient = signal(false);
+  resendingTenderEmail = signal(false);
 
   // ---- share dialog
   readonly statusOptions = STATUS_OPTIONS;
@@ -119,10 +142,13 @@ export class JobFinderComponent implements OnInit, OnDestroy {
       error: () => (this.loading = false),
     });
     this.loadSubmissions();
+    this.loadRecentTenderRuns();
+    this.api.tenderRecipients().subscribe({ next: (r) => (this.recipients = r), error: () => {} });
   }
 
   ngOnDestroy(): void {
     if (this.poll) clearInterval(this.poll);
+    if (this.tenderPoll) clearTimeout(this.tenderPoll);
   }
 
   get program(): FinderProgram | undefined {
@@ -162,7 +188,10 @@ export class JobFinderComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** Looks up public education-domain tenders on the internet for the keyword in the search box. */
+  /**
+   * Starts a tender search on the server (Claude AI, then OpenAI, then web search; duplicates removed; graded high /
+   * medium / low; stored and e-mailed) and polls it until it has finished.
+   */
   searchTenders(): void {
     const q = this.search.trim();
     if (!q) {
@@ -170,31 +199,167 @@ export class JobFinderComponent implements OnInit, OnDestroy {
       return;
     }
     const seq = ++this.tenderSeq;
+    this.stopTenderPoll();
     this.tenderQuery = q;
     this.tenderError.set(null);
+    this.tenders = [];
+    this.tenderGroups = [];
+    this.tenderRun = null;
     this.searchingTenders.set(true);
-    this.api.tenders(q).subscribe({
-      next: (t) => {
+    this.api.startTenderSearch(q).subscribe({
+      next: (run) => {
         if (seq !== this.tenderSeq) return;
-        this.tenders = t;
-        this.searchingTenders.set(false);
+        this.tenderRun = run;
+        this.pollTenderRun(run.id, seq);
       },
       error: (err) => {
         if (seq !== this.tenderSeq) return;
-        this.tenders = [];
         this.searchingTenders.set(false);
         this.tenderError.set(err?.error?.detail?.message ?? 'Could not search tenders right now. Please try again.');
       },
     });
   }
 
+  /** Opens a stored search (from "Recent searches"). */
+  openTenderRun(run: TenderRun): void {
+    const seq = ++this.tenderSeq;
+    this.stopTenderPoll();
+    this.search = run.keyword;
+    this.tenderQuery = run.keyword;
+    this.tenderError.set(null);
+    this.searchingTenders.set(true);
+    this.pollTenderRun(run.id, seq);
+  }
+
+  private pollTenderRun(id: number, seq: number, failures = 0): void {
+    this.api.tenderRun(id).subscribe({
+      next: (run) => {
+        if (seq !== this.tenderSeq) return;
+        this.applyTenderRun(run);
+        if (run.status === 'running') {
+          this.tenderPoll = setTimeout(() => this.pollTenderRun(id, seq), 3000);
+          return;
+        }
+        this.searchingTenders.set(false);
+        this.loadRecentTenderRuns();
+      },
+      error: (err) => {
+        if (seq !== this.tenderSeq) return;
+        if (failures < 3) {  // a dropped poll should not end a search that is still running on the server
+          this.tenderPoll = setTimeout(() => this.pollTenderRun(id, seq, failures + 1), 5000);
+          return;
+        }
+        this.searchingTenders.set(false);
+        this.tenderError.set(err?.error?.detail?.message ?? 'Lost track of the tender search. Open it again from Recent searches.');
+      },
+    });
+  }
+
+  private applyTenderRun(run: TenderRun): void {
+    this.tenderRun = run;
+    this.tenderGroups = (run.groups ?? []).filter((g) => g.tenders.length);
+    this.tenders = this.tenderGroups.flatMap((g) => g.tenders);
+    this.tenderError.set(run.status === 'failed' ? run.error_message || 'The tender search failed. Please try again.' : null);
+  }
+
+  private stopTenderPoll(): void {
+    if (this.tenderPoll) clearTimeout(this.tenderPoll);
+    this.tenderPoll = undefined;
+  }
+
+  private loadRecentTenderRuns(): void {
+    this.api.tenderRuns(8).subscribe({ next: (r) => (this.recentTenderRuns = r), error: () => {} });
+  }
+
   clearTenders(): void {
     this.tenderSeq++;
+    this.stopTenderPoll();
     this.search = '';
     this.tenderQuery = '';
     this.tenders = [];
+    this.tenderGroups = [];
+    this.tenderRun = null;
     this.tenderError.set(null);
     this.searchingTenders.set(false);
+  }
+
+  resendTenderEmail(): void {
+    if (!this.tenderRun) return;
+    this.resendingTenderEmail.set(true);
+    this.api.resendTenderEmail(this.tenderRun.id).subscribe({
+      next: (run) => {
+        this.resendingTenderEmail.set(false);
+        if (this.tenderRun?.id === run.id) this.tenderRun = { ...this.tenderRun, email: run.email };
+        this.showNotice(run.email.status === 'sent' ? `Tender listing e-mailed to ${run.email.sent} recipient(s).`
+          : run.email.error || 'The listing could not be e-mailed.', run.email.status === 'sent' ? 'ok' : 'warn');
+      },
+      error: (err) => {
+        this.resendingTenderEmail.set(false);
+        this.showNotice(err?.error?.detail?.message ?? 'The listing could not be e-mailed.', 'warn');
+      },
+    });
+  }
+
+  addRecipient(): void {
+    const email = this.recipientEmail.trim();
+    if (!email) {
+      this.recipientError.set('Enter an e-mail address.');
+      return;
+    }
+    this.savingRecipient.set(true);
+    this.recipientError.set(null);
+    this.api.addTenderRecipient(email, this.recipientName.trim() || null, this.recipientSendAs).subscribe({
+      next: (r) => {
+        this.savingRecipient.set(false);
+        this.recipients = this.sortRecipients([...this.recipients, r]);
+        this.recipientEmail = '';
+        this.recipientName = '';
+      },
+      error: (err) => {
+        this.savingRecipient.set(false);
+        this.recipientError.set(err?.error?.detail?.message ?? 'Could not add this recipient.');
+      },
+    });
+  }
+
+  toggleRecipient(r: TenderRecipient): void {
+    this.api.updateTenderRecipient(r.id, { is_active: !r.is_active }).subscribe({
+      next: (u) => (this.recipients = this.recipients.map((x) => (x.id === u.id ? u : x))),
+      error: (err) => this.recipientError.set(err?.error?.detail?.message ?? 'Could not update this recipient.'),
+    });
+  }
+
+  /** Moves a recipient between To and Cc. */
+  toggleSendAs(r: TenderRecipient): void {
+    this.api.updateTenderRecipient(r.id, { send_as: r.send_as === 'cc' ? 'to' : 'cc' }).subscribe({
+      next: (u) => (this.recipients = this.sortRecipients(this.recipients.map((x) => (x.id === u.id ? u : x)))),
+      error: (err) => this.recipientError.set(err?.error?.detail?.message ?? 'Could not update this recipient.'),
+    });
+  }
+
+  private sortRecipients(list: TenderRecipient[]): TenderRecipient[] {
+    return list.sort((a, b) => (a.send_as === b.send_as ? a.email.localeCompare(b.email) : a.send_as === 'to' ? -1 : 1));
+  }
+
+  get activeToRecipients(): number {
+    return this.recipients.filter((r) => r.is_active && r.send_as !== 'cc').length;
+  }
+
+  removeRecipient(r: TenderRecipient): void {
+    if (!confirm(`Stop e-mailing tender listings to ${r.email}?`)) return;
+    this.api.deleteTenderRecipient(r.id).subscribe({
+      next: () => (this.recipients = this.recipients.filter((x) => x.id !== r.id)),
+      error: (err) => this.recipientError.set(err?.error?.detail?.message ?? 'Could not remove this recipient.'),
+    });
+  }
+
+  private showNotice(message: string, kind: 'ok' | 'warn'): void {
+    this.noticeKind.set(kind);
+    this.notice.set(message);
+  }
+
+  get activeRecipients(): number {
+    return this.recipients.filter((r) => r.is_active).length;
   }
 
   refreshPrograms(): void {

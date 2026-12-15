@@ -241,22 +241,6 @@ def finder_openings(program_id: int, job_target: str | None = None, q: str | Non
     return [_opening_out(j, db, roles) for j in jobs]
 
 
-@router.get("/tenders", response_model=list[dict], dependencies=[Depends(require_permission("placement.view"))])
-def education_tenders(q: str):
-    """The AI searches the internet for education-domain tenders / bids / RFPs matching the keyword typed in
-    'Search openings' (the older keyword-only web search is kept in app.services.tender_search)."""
-    from app.core.exceptions import AIProviderError
-    from app.services.tender_ai_search import search_education_tenders_ai
-
-    if not q.strip():
-        raise ValidationAppError("Type a keyword to search tenders, e.g. 'smart classroom' or 'ICT lab'.")
-    try:
-        return search_education_tenders_ai(q)
-    except AIProviderError as exc:
-        logger.warning("tender_ai_search_failed q={} error={}", q, exc)
-        raise ValidationAppError(f"AI tender search is not available right now: {exc}")
-
-
 @router.put("/openings/{job_id}/employer",response_model=FinderOpeningOut, dependencies=[Depends(require_permission("placement.manage"))])
 def save_employer(job_id: int, payload: EmployerUpdate, db: Session = Depends(get_db)):
     """The TPO adds or corrects the employer's contact details; they are kept on the company for all its openings."""

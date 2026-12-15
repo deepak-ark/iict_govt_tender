@@ -36,5 +36,8 @@ from app.models.system import (  # noqa: F401
     AuditLog, SystemConfig, FileAsset, RosterImportBatch, LinkVerificationResult,
     RosterImportStatus,
 )
+from app.models.tender import (  # noqa: F401
+    TenderSearchRun, TenderSearchResult, TenderEmailRecipient,
+)
 
 __all__ = ["Base"]

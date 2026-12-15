@@ -51,6 +51,44 @@
 .jf-tender .jf-card-head h3 a { color: inherit; text-decoration: none; &:hover { color: var(--brand); text-decoration: underline; } }
 .jf-tender .jf-card-main { gap: 8px; padding: 18px 22px; }
 .jf-tenders-note { font-size: 12.5px; color: var(--muted); }
+
+/* tender pipeline: source progress, potential groups, e-mail outcome, recipients */
+.jf-sources { display: flex; flex-wrap: wrap; gap: 8px;
+  li { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 12.5px; font-weight: 600; color: var(--muted);
+    small { font-weight: 500; }
+    .ico { width: 13px; height: 13px; }
+    &[data-status='ok'] { color: var(--good); border-color: #b7e4cc; background: var(--good-soft); }
+    &[data-status='failed'] { color: var(--bad); border-color: #f5c2bd; background: var(--bad-soft); cursor: help; }
+    &.active { color: var(--brand); border-color: var(--brand-line); background: var(--brand-soft); } } }
+.jf-spinner.sm { width: 12px; height: 12px; border-width: 2px; }
+.jf-mail-status { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13px; background: var(--good-soft); color: var(--good);
+  &[data-status='failed'], &[data-status='partial'] { background: var(--bad-soft); color: var(--bad); }
+  &[data-status='skipped'], &[data-status='pending'] { background: var(--warn-soft); color: var(--warn); }
+  .jf-text-btn { margin-left: auto; } }
+.jf-potential { display: flex; flex-direction: column; gap: 12px; --tone: var(--good); --tone-soft: var(--good-soft);
+  &[data-potential='medium'] { --tone: var(--warn); --tone-soft: var(--warn-soft); }
+  &[data-potential='low'] { --tone: var(--muted); --tone-soft: var(--line-soft); }
+  & + & { margin-top: 10px; } }
+.jf-potential-head { display: flex; align-items: center; gap: 8px; padding: 8px 0 2px; font-size: 15px; font-weight: 700; color: var(--tone); border-bottom: 2px solid var(--tone-soft);
+  .jf-count { background: var(--tone-soft); color: var(--tone); } }
+.jf-potential-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--tone); }
+.jf-potential-reason { display: flex; gap: 6px; font-size: 12.5px; color: var(--muted); font-style: italic; .ico { margin-top: 2px; width: 13px; height: 13px; } }
+.jf-found-by { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--faint); }
+.jf-tender-tools { display: flex; flex-direction: column; gap: 10px; }
+.jf-tender-tools-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  > .jf-text-btn { margin-left: auto; align-self: center; display: inline-flex; align-items: center; gap: 6px; } }
+.jf-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.jf-recipients { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; }
+.jf-recipient-list { display: flex; flex-direction: column;
+  li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); font-size: 13px;
+    small { color: var(--muted); }
+    &.off { opacity: 0.55; } } }
+.jf-recipient-actions { display: inline-flex; gap: 14px; .danger { color: var(--bad); } }
+.jf-recipient-form { display: flex; flex-wrap: wrap; gap: 8px;
+  input { flex: 1 1 200px; height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 13px; }
+  select { height: 34px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 13px; background: #fff; } }
+.jf-sendas { display: inline-block; min-width: 30px; margin-right: 8px; padding: 1px 6px; border-radius: 6px; text-align: center; font-size: 11px; font-weight: 700; background: var(--brand-soft); color: var(--brand);
+  &.cc { background: var(--blue-soft); color: var(--blue); } }
 .jf-hint.warn { color: var(--warn); }
 .jf-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; > span { font-size: 12.5px; font-weight: 600; color: var(--text); } }
 

@@ -54,7 +54,26 @@ export interface TenderResult {
   /** Filled in by the AI search when the result states it. */
   organization?: string | null; location?: string | null; closing_date?: string | null; value?: string | null;
   reference_no?: string | null; status?: 'open' | 'closed' | 'unknown';
+  /** Set by the tender pipeline (Claude AI -> OpenAI -> web search). */
+  id?: number; potential?: TenderPotential; potential_reason?: string | null; found_by?: TenderSourceCode[];
 }
+export type TenderPotential = 'high' | 'medium' | 'low';
+export type TenderSourceCode = 'claude' | 'openai' | 'web';
+export interface TenderSourceStatus {
+  code: TenderSourceCode; label: string; status: 'pending' | 'ok' | 'failed'; count: number; error: string | null;
+}
+/** One tender search: runs in the background, stored in the database and e-mailed to the tender recipients. */
+export interface TenderRun {
+  id: number; keyword: string; status: 'running' | 'success' | 'partial' | 'failed';
+  stage: 'claude' | 'openai' | 'web' | 'dedupe' | 'categorise' | 'email' | 'done';
+  error_message: string | null; started_at: string; finished_at: string | null; sources: TenderSourceStatus[];
+  total_found: number; duplicates_removed: number; counts: Record<TenderPotential, number>;
+  email: { status: 'pending' | 'sent' | 'partial' | 'failed' | 'skipped'; sent: number; error: string | null };
+  /** Only on GET /runs/{id}: the listing, high potential first. */
+  groups?: { potential: TenderPotential; tenders: TenderResult[] }[];
+}
+export type TenderSendAs = 'to' | 'cc';
+export interface TenderRecipient { id: number; email: string; name: string | null; is_active: boolean; send_as: TenderSendAs; }
 export interface FinderConfig { cron: string; timezone: string; live_providers: string[]; email_provider: string; }
 export interface FinderRun {
   id: number; program_id: number; trigger: string; status: string; started_at: string; finished_at: string | null;
@@ -82,10 +101,20 @@ export class JobFinderService {
     return this.http.get<FinderOpening[]>(`${this.base}/openings`, { params });
   }
 
-  /** Searches the internet for education tenders matching the keyword. */
-  tenders(q: string) {
-    return this.http.get<TenderResult[]>(`${this.base}/tenders`, { params: { q } });
+  /** Starts a tender search (Claude AI -> OpenAI -> web search) in the background; poll tenderRun() for progress. */
+  startTenderSearch(q: string) { return this.http.post<TenderRun>(`${this.base}/tenders/search`, { q }); }
+  tenderRun(id: number) { return this.http.get<TenderRun>(`${this.base}/tenders/runs/${id}`); }
+  tenderRuns(limit = 8) { return this.http.get<TenderRun[]>(`${this.base}/tenders/runs`, { params: { limit } }); }
+  resendTenderEmail(id: number) { return this.http.post<TenderRun>(`${this.base}/tenders/runs/${id}/email`, {}); }
+
+  tenderRecipients() { return this.http.get<TenderRecipient[]>(`${this.base}/tenders/recipients`); }
+  addTenderRecipient(email: string, name: string | null, send_as: TenderSendAs) {
+    return this.http.post<TenderRecipient>(`${this.base}/tenders/recipients`, { email, name, send_as });
   }
+  updateTenderRecipient(id: number, changes: Partial<Pick<TenderRecipient, 'is_active' | 'name' | 'send_as'>>) {
+    return this.http.patch<TenderRecipient>(`${this.base}/tenders/recipients/${id}`, changes);
+  }
+  deleteTenderRecipient(id: number) { return this.http.delete<{ deleted: boolean }>(`${this.base}/tenders/recipients/${id}`); }
 
   fetchNow(programId: number, force = true) {
     return this.http.post<{ queued: boolean; task_id?: string }>(`${this.base}/fetch`, { program_id: programId, force });

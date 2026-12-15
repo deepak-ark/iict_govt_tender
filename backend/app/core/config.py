@@ -1,6 +1,7 @@
 from functools import lru_cache
 from typing import List
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
@@ -38,7 +39,10 @@ class Settings(BaseSettings):
     DEEPSEEK_API_KEY: str = ""
     DEEPSEEK_API_BASE: str = "https://api.deepseek.com"
     DEEPSEEK_MODEL: str = "deepseek-chat"
-    OPENAI_API_KEY: str = ""
+    # .env may name the OpenAI key AI_API_KEY
+    OPENAI_API_KEY: str = Field(default="", validation_alias=AliasChoices("OPENAI_API_KEY", "AI_API_KEY"))
+    # Model used for the OpenAI web-search tender lookup (Responses API + web_search tool)
+    OPENAI_SEARCH_MODEL: str = ""  # empty = OPENAI_MODEL
     OPENAI_MODEL: str = "gpt-4o-mini"
     ANTHROPIC_API_KEY: str = ""
     ANTHROPIC_MODEL: str = "claude-sonnet-5-5"
@@ -71,7 +75,9 @@ class Settings(BaseSettings):
     AWS_ACCESS_KEY_ID: str = ""
     AWS_SECRET_ACCESS_KEY: str = ""
     AWS_SESSION_TOKEN: str = ""
-    AWS_SES_REGION: str = "ap-south-1"
+    AWS_SES_REGION: str = Field(default="ap-south-1", validation_alias=AliasChoices("AWS_SES_REGION", "AWS_REGION"))
+    # Verified SES sender for the tender digest; falls back to NOTIFY_FROM_EMAIL when empty
+    AWS_FROM_EMAIL: str = ""
     AWS_SES_CONFIGURATION_SET: str = ""
     NOTIFY_FROM_EMAIL: str = "noreply@iict.example"
     NOTIFY_FROM_NAME: str = "IICT Resume Platform"
