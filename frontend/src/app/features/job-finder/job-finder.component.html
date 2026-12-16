@@ -97,17 +97,9 @@
         </div> -->
       </section>
 
-      <!-- e-mail recipients of every tender listing + recent searches -->
+      <!-- e-mail recipients of every tender listing -->
       <section class="jf-tender-tools">
         <div class="jf-tender-tools-row">
-          <div class="jf-recent" *ngIf="recentTenderRuns.length">
-            <span class="jf-targets-label">Recent searches</span>
-            <button type="button" class="jf-chip" *ngFor="let r of recentTenderRuns" [class.on]="tenderRun?.id === r.id"
-              (click)="openTenderRun(r)" [title]="r.started_at | date: 'd MMM, h:mm a'">
-              {{ r.keyword }} <i *ngIf="r.status !== 'running'">{{ r.counts.high }}/{{ r.counts.medium }}/{{ r.counts.low }}</i>
-              <i *ngIf="r.status === 'running'">…</i>
-            </button>
-          </div>
           <button type="button" class="jf-text-btn" (click)="showRecipients = !showRecipients">
             <i class="ico ico-mail"></i> E-mail recipients ({{ activeToRecipients }} To, {{ activeRecipients - activeToRecipients }} CC)
           </button>
@@ -191,7 +183,7 @@
           <div>
             <strong>{{ stageLabels[tenderRun?.stage || 'claude'] }}</strong>
             <p>Claude AI, then OpenAI, then web search look for tenders. Duplicates are then removed and each tender is
-              graded. This usually takes 1–3 minutes; you can leave this page and open it later from Recent searches.</p>
+              graded. This usually takes 1–3 minutes.</p>
           </div>
         </div>
 

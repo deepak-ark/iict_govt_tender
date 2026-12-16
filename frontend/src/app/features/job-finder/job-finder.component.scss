@@ -77,7 +77,6 @@
 .jf-tender-tools { display: flex; flex-direction: column; gap: 10px; }
 .jf-tender-tools-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
   > .jf-text-btn { margin-left: auto; align-self: center; display: inline-flex; align-items: center; gap: 6px; } }
-.jf-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .jf-recipients { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; }
 .jf-recipient-list { display: flex; flex-direction: column;
   li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); font-size: 13px;

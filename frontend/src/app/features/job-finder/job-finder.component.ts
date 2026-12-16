@@ -51,7 +51,6 @@ export class JobFinderComponent implements OnInit, OnDestroy {
   private tenderSeq = 0;
   tenderRun: TenderRun | null = null;
   tenderGroups: { potential: TenderPotential; tenders: TenderResult[] }[] = [];
-  recentTenderRuns: TenderRun[] = [];
   private tenderPoll?: ReturnType<typeof setTimeout>;
   readonly potentialLabels: Record<TenderPotential, string> = {
     high: 'High potential', medium: 'Medium potential', low: 'Low potential',
@@ -142,7 +141,6 @@ export class JobFinderComponent implements OnInit, OnDestroy {
       error: () => (this.loading = false),
     });
     this.loadSubmissions();
-    this.loadRecentTenderRuns();
     this.api.tenderRecipients().subscribe({ next: (r) => (this.recipients = r), error: () => {} });
   }
 
@@ -220,17 +218,6 @@ export class JobFinderComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** Opens a stored search (from "Recent searches"). */
-  openTenderRun(run: TenderRun): void {
-    const seq = ++this.tenderSeq;
-    this.stopTenderPoll();
-    this.search = run.keyword;
-    this.tenderQuery = run.keyword;
-    this.tenderError.set(null);
-    this.searchingTenders.set(true);
-    this.pollTenderRun(run.id, seq);
-  }
-
   private pollTenderRun(id: number, seq: number, failures = 0): void {
     this.api.tenderRun(id).subscribe({
       next: (run) => {
@@ -241,7 +228,6 @@ export class JobFinderComponent implements OnInit, OnDestroy {
           return;
         }
         this.searchingTenders.set(false);
-        this.loadRecentTenderRuns();
       },
       error: (err) => {
         if (seq !== this.tenderSeq) return;
@@ -250,7 +236,7 @@ export class JobFinderComponent implements OnInit, OnDestroy {
           return;
         }
         this.searchingTenders.set(false);
-        this.tenderError.set(err?.error?.detail?.message ?? 'Lost track of the tender search. Open it again from Recent searches.');
+        this.tenderError.set(err?.error?.detail?.message ?? 'Lost track of the tender search. Please search again.');
       },
     });
   }
@@ -265,10 +251,6 @@ export class JobFinderComponent implements OnInit, OnDestroy {
   private stopTenderPoll(): void {
     if (this.tenderPoll) clearTimeout(this.tenderPoll);
     this.tenderPoll = undefined;
-  }
-
-  private loadRecentTenderRuns(): void {
-    this.api.tenderRuns(8).subscribe({ next: (r) => (this.recentTenderRuns = r), error: () => {} });
   }
 
   clearTenders(): void {
